@@ -1,0 +1,41 @@
+{
+  "scenario": "rt_apr_may",
+  "doc_type": "rent_transfer",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "transfers": [
+      {
+        "date": "2026-04-10",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      },
+      {
+        "date": "2026-05-10",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      }
+    ],
+    "issue_date": "2026-05-12"
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "rt_period": [
+      "PASS"
+    ],
+    "rt_months": [
+      "WARN"
+    ]
+  },
+  "photo_checks": {},
+  "note": "3월 계약 → 4·5월 이체 (FAQ Q44). 묶음 대조에서 PASS로 바뀌어야 함",
+  "masked_count": 2
+}

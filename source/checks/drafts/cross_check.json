@@ -1,0 +1,154 @@
+{
+  "doc_type": "cross_check",
+  "name": "서류 간 대조",
+  "spec_version": "2026-1440.draft4",
+  "status": "draft",
+  "checks": [
+    {
+      "id": "x_required_docs",
+      "label": "필수서류 4종 모두 제출",
+      "channel": "rule",
+      "needs": [],
+      "rule": {
+        "op": "docs_present",
+        "doc_types": [
+          "lease_contract",
+          "rent_transfer",
+          "family_relation",
+          "admin_consent"
+        ]
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "필수서류 4종(임대차계약서, 이체확인증, 가족관계증명서, 행정정보 공동이용 사전동의서)을 모두 올려 주세요. 빠지면 심사에서 탈락하고 이의신청 때 추가 제출도 안 돼요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.필수서류",
+        "quote": "필수서류 미제출 시 자격요건 심사 탈락(이의신청 시 추가 제출 불가능)"
+      },
+      "note": "앱이 슬롯 업로드 상태로 판정해도 된다. 사전동의서 비동의 시 대체 서류(건강보험 자격 확인서 등)는 범위 밖",
+      "basis": "explicit"
+    },
+    {
+      "id": "x_recipient_is_lessor",
+      "label": "이체 받는 사람 = 계약서 임대인",
+      "channel": "rule",
+      "needs": [
+        "rent_transfer",
+        "lease_contract"
+      ],
+      "rule": {
+        "op": "all_items",
+        "field": "rent_transfer.transfers",
+        "rule": {
+          "op": "any_of",
+          "rules": [
+            {
+              "op": "name_eq",
+              "field": "recipient_name",
+              "other": "lease_contract.lessor_name"
+            },
+            {
+              "op": "name_eq",
+              "field": "recipient_name",
+              "other": "lease_contract.payee.name"
+            },
+            {
+              "op": "name_in",
+              "field": "recipient_name",
+              "others": "lease_contract.co_lessor_names"
+            }
+          ]
+        }
+      },
+      "on_fail": "WARN",
+      "fix_hint": "월세 받는 사람이 계약서의 임대인과 달라요. 계약서 특약사항에 실제 받는 사람의 성함·계좌번호를 적고 임대인 서명·날인을 받아 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "월세 받는 사람이 계약서상 임대인과 다를 경우"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q43",
+          "quote": "임대인과 월세 받는 사람이 다르면"
+        },
+        {
+          "clause_id": "faq:Q43",
+          "quote": "임대차계약서상 공동명의인에게 월세를 납부하실 경우"
+        }
+      ],
+      "basis": "explicit"
+    },
+    {
+      "id": "x_amount_eq_rent",
+      "label": "이체 금액 = 계약서 월세",
+      "channel": "rule",
+      "needs": [
+        "rent_transfer",
+        "lease_contract"
+      ],
+      "rule": {
+        "op": "all_items",
+        "field": "rent_transfer.transfers",
+        "rule": {
+          "op": "money_gte",
+          "field": "amount",
+          "other": "lease_contract.monthly_rent"
+        }
+      },
+      "on_fail": "WARN",
+      "fix_hint": "이체 금액이 계약서 월세보다 적어요. 관리비를 합쳐 보낸 경우는 괜찮지만, 월세를 나눠 냈다면 해당 달의 이체 내역을 모두 내 주세요.",
+      "source": {
+        "clause_id": "faq:Q45",
+        "quote": "임대차계약서상 임대인 성명으로 월세 이체가 되고 있다면 신청 가능"
+      },
+      "note": "관리비 포함 이체(금액이 더 큼)는 FAQ Q45상 문제 없음 → 같거나 크면 PASS, 작을 때만 WARN",
+      "basis": "explicit"
+    },
+    {
+      "id": "x_months_since_contract",
+      "label": "계약 시작 이후 달의 이체 내역",
+      "channel": "rule",
+      "needs": [
+        "rent_transfer",
+        "lease_contract"
+      ],
+      "rule": {
+        "op": "one_per_month",
+        "field": "rent_transfer.transfers[].date",
+        "months_from": "lease_contract.contract_start",
+        "offset_months": 1,
+        "months_min": "2026-02",
+        "months_to": "2026-04"
+      },
+      "on_fail": "WARN",
+      "fix_hint": "계약 다음 달부터 4월까지 매달 이체 내역이 필요해요. 빠진 달의 이체확인증을 추가해 주세요.",
+      "source": {
+        "clause_id": "faq:Q44",
+        "quote": "임대차 계약 3월, 4 ~ 5월 월세 이체 : 4, 5월 월세 이체 내역 제출"
+      },
+      "note": "FAQ Q44 예시가 엇갈림(계약 3월 → 4·5월 제출 / 계약 4월 → 4월 제출). '계약 다음 달 ~ 4월, 2월보다 이르지 않게'로 해석 — 팀 검수 필요. PASS면 rent_transfer.rt_months의 WARN을 PASS로 바꾼다",
+      "basis": "derived"
+    },
+    {
+      "id": "x_lessor_not_family",
+      "label": "임대인이 부모·배우자가 아님",
+      "channel": "rule",
+      "needs": [
+        "lease_contract",
+        "family_relation"
+      ],
+      "rule": {
+        "op": "not_in_names",
+        "field": "lease_contract.lessor_name",
+        "others": "family_relation.members[relation in 부,모,배우자].name"
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "임대인이 부모나 배우자인 경우는 지원 대상에서 제외돼요.",
+      "source": {
+        "clause_id": "notice:2.사업신청제외대상자.o9",
+        "quote": "임대인(임차건물 집주인)이 ‘배우자’이거나 신청인의 ‘부모’인 경우"
+      },
+      "note": "가족관계증명서의 성명은 마스킹 정책상 남기므로 대조 가능",
+      "basis": "explicit"
+    }
+  ]
+}

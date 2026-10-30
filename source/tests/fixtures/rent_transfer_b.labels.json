@@ -1,0 +1,241 @@
+{
+  "doc_type": "rent_transfer",
+  "file": "rent_transfer_b.pdf",
+  "coord": "pt",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        200,
+        192.03,
+        233.0,
+        206.66
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        225.87,
+        224.03,
+        313.65,
+        238.66
+      ],
+      "text": "1002-731-845092",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        200,
+        256.03,
+        274.38,
+        270.66
+      ],
+      "text": "010 9183 2264",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        200,
+        288.03,
+        233.0,
+        302.66
+      ],
+      "text": "정다은",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        200,
+        352.03,
+        293.84,
+        366.66
+      ],
+      "text": "352-910384-55107",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        200,
+        448.03,
+        233.0,
+        462.66
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        200,
+        192.03,
+        233.0,
+        206.66
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        225.87,
+        224.03,
+        313.65,
+        238.66
+      ],
+      "text": "1002-731-845092",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 2,
+      "bbox": [
+        200,
+        256.03,
+        274.38,
+        270.66
+      ],
+      "text": "010 9183 2264",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 2,
+      "bbox": [
+        200,
+        288.03,
+        233.0,
+        302.66
+      ],
+      "text": "정다은",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        200,
+        352.03,
+        293.84,
+        366.66
+      ],
+      "text": "352-910384-55107",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        200,
+        448.03,
+        233.0,
+        462.66
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        200,
+        192.03,
+        233.0,
+        206.66
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        225.87,
+        224.03,
+        313.65,
+        238.66
+      ],
+      "text": "1002-731-845092",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 3,
+      "bbox": [
+        200,
+        256.03,
+        274.38,
+        270.66
+      ],
+      "text": "010 9183 2264",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 3,
+      "bbox": [
+        200,
+        288.03,
+        233.0,
+        302.66
+      ],
+      "text": "정다은",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        200,
+        352.03,
+        293.84,
+        366.66
+      ],
+      "text": "352-910384-55107",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        200,
+        448.03,
+        233.0,
+        462.66
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    }
+  ]
+}

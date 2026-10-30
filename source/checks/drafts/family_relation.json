@@ -1,0 +1,95 @@
+{
+  "doc_type": "family_relation",
+  "name": "가족관계증명서 (본인 기준 상세증명서)",
+  "spec_version": "2026-1440.draft2",
+  "status": "draft",
+  "accept_types": [
+    "가족관계증명서 (상세·일반·특정 모두 이 칸의 서류로 보고, 상세 여부는 fr_detail 체크가 판단)"
+  ],
+  "reject_examples": [
+    "주민등록등본",
+    "기본증명서",
+    "혼인관계증명서"
+  ],
+  "fields": [
+    {
+      "key": "cert_type",
+      "type": "string",
+      "description": "증명서 종류 표기: 상세 | 일반 | 특정"
+    },
+    {
+      "key": "issue_date",
+      "type": "date",
+      "description": "발급일"
+    },
+    {
+      "key": "applicant_name",
+      "type": "string",
+      "description": "본인(증명 대상자) 성명"
+    },
+    {
+      "key": "members",
+      "type": "list",
+      "description": "표의 모든 행 (본인 포함): 구분(본인·부·모·배우자·자녀 등)과 성명",
+      "items": {
+        "relation": "string",
+        "name": "string"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "fr_detail",
+      "label": "상세증명서",
+      "channel": "rule",
+      "rule": {
+        "op": "equals",
+        "field": "cert_type",
+        "value": "상세"
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "‘상세’ 가족관계증명서로 다시 발급받아 주세요. 정부24·대법원 전자가족관계등록시스템에서 종류를 ‘상세’로 선택하면 돼요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.③",
+        "quote": "가족관계증명서(본인 기준 상세증명서)"
+      },
+      "basis": "explicit"
+    },
+    {
+      "id": "fr_issue_date",
+      "label": "공고일(2026.4.30.) 이후 발급",
+      "channel": "rule",
+      "rule": {
+        "op": "date_gte",
+        "field": "issue_date",
+        "value": "2026-04-30"
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "2026년 4월 30일(공고일) 이후에 발급한 증명서여야 해요. 다시 발급받아 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.③",
+        "quote": "공고일 이후 발급분"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q33",
+          "quote": "공고일 이후 발급받은 서류이어야"
+        }
+      ],
+      "basis": "explicit"
+    },
+    {
+      "id": "fr_seal",
+      "label": "발급기관 직인",
+      "channel": "ai",
+      "question": "발급기관장의 직인이 찍혀 있거나 ‘직인 생략’ 문구가 있는가?",
+      "on_fail": "WARN",
+      "fix_hint": "발급기관 직인이 있거나 ‘직인 생략’이라고 적힌 정식 발급본을 내 주세요. 화면 캡처는 인정되지 않을 수 있어요.",
+      "source": {
+        "clause_id": "faq:Q35",
+        "quote": "발급기관의 장 직인 날인이 있어야"
+      },
+      "basis": "explicit"
+    }
+  ]
+}

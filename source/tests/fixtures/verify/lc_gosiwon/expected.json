@@ -1,0 +1,39 @@
+{
+  "scenario": "lc_gosiwon",
+  "doc_type": "lease_contract",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "contract_kind": "입실확인서",
+    "lessor_name": "최고운",
+    "lessor_birth": "1975-03-15",
+    "co_lessor_names": [],
+    "lessee_name": "이서연",
+    "lessee_birth": "1999-01-01",
+    "address": "서울특별시 마포구 망원로 77, 3층 305호",
+    "contract_start": "2026-03-01",
+    "contract_end": null,
+    "deposit": 0,
+    "monthly_rent": 450000,
+    "payee": null
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "lc_fixed_date": [
+      "SKIP"
+    ],
+    "lc_period": [
+      "PASS"
+    ],
+    "lc_signatures": [
+      "PASS"
+    ]
+  },
+  "photo_checks": {},
+  "note": "고시원 입실확인서: 확정일자 해당 없음, 계약기간 없음(자동연장)",
+  "masked_count": 4
+}

@@ -1,0 +1,137 @@
+{
+  "doc_type": "family_relation",
+  "file": "family_relation_b.pdf",
+  "coord": "pt",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        245.56,
+        128.57,
+        267.22,
+        142.54
+      ],
+      "text": "17-3",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        196.57,
+        141.5,
+        210.54
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        196.57,
+        409.49,
+        210.54
+      ],
+      "text": "4123456",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        230.57,
+        141.5,
+        244.54
+      ],
+      "text": "최동현",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        230.57,
+        409.49,
+        244.54
+      ],
+      "text": "1567890",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        264.57,
+        141.5,
+        278.54
+      ],
+      "text": "서윤아",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        264.57,
+        409.49,
+        278.54
+      ],
+      "text": "2678901",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        298.57,
+        141.5,
+        312.54
+      ],
+      "text": "최하준",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        298.57,
+        409.49,
+        312.54
+      ],
+      "text": "3123456",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        87.49,
+        400.57,
+        118.99,
+        414.54
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "scenario": "lc_payee",
+  "doc_type": "lease_contract",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "contract_kind": "임대차계약서",
+    "lessor_name": "박준호",
+    "lessor_birth": "1975-03-15",
+    "co_lessor_names": [],
+    "lessee_name": "이서연",
+    "lessee_birth": "1999-01-01",
+    "address": "서울특별시 마포구 월드컵로 123-4, 101동 1203호",
+    "contract_start": "2026-01-15",
+    "contract_end": "2028-01-14",
+    "deposit": 10000000,
+    "monthly_rent": 550000,
+    "payee": {
+      "name": "박서윤",
+      "account": "1002-555-123456"
+    }
+  },
+  "photo_fields": null,
+  "unknown": [
+    "payee"
+  ],
+  "masked": [
+    "payee"
+  ],
+  "checks": {
+    "lc_payee_in_terms": [
+      "PASS",
+      "WARN",
+      "UNKNOWN"
+    ],
+    "lc_fixed_date": [
+      "PASS"
+    ],
+    "lc_signatures": [
+      "PASS"
+    ]
+  },
+  "photo_checks": {},
+  "note": "정책 결정 대기: 지금 정책은 특약의 제3자 이름·계좌를 가림 → PASS가 안 나올 수 있음",
+  "masked_count": 14
+}

@@ -1,0 +1,47 @@
+{
+  "scenario": "rt_old_period",
+  "doc_type": "rent_transfer",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "transfers": [
+      {
+        "date": "2025-12-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      },
+      {
+        "date": "2026-01-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      }
+    ],
+    "issue_date": "2026-02-03"
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "rt_period": [
+      "FAIL"
+    ],
+    "rt_months": [
+      "WARN"
+    ],
+    "rt_issued_after_period": [
+      "WARN"
+    ],
+    "rt_required_fields": [
+      "PASS"
+    ]
+  },
+  "photo_checks": {},
+  "note": "",
+  "masked_count": 2
+}

@@ -1,0 +1,42 @@
+{
+  "scenario": "fr_no_seal_photo",
+  "doc_type": "family_relation",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf",
+    "photo_masked.png"
+  ],
+  "fields": {
+    "cert_type": "상세",
+    "issue_date": "2026-05-02",
+    "applicant_name": "이서연",
+    "members": [
+      {
+        "relation": "본인",
+        "name": "이서연"
+      },
+      {
+        "relation": "부",
+        "name": "이정훈"
+      },
+      {
+        "relation": "모",
+        "name": "김미경"
+      }
+    ]
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "fr_seal": [
+      "WARN"
+    ],
+    "fr_detail": [
+      "PASS"
+    ]
+  },
+  "photo_checks": {},
+  "note": "",
+  "masked_count": 4
+}

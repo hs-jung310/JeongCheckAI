@@ -1,0 +1,111 @@
+{
+  "doc_type": "family_relation",
+  "file": "family_relation_a_photo.png",
+  "coord": "px",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        682.1,
+        357.1,
+        730.3,
+        395.9
+      ],
+      "text": "209",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        305.6,
+        546.0,
+        393.1,
+        584.8
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        1025.0,
+        546.0,
+        1137.5,
+        584.8
+      ],
+      "text": "2345678",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        305.6,
+        640.5,
+        393.1,
+        679.3
+      ],
+      "text": "이정훈",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        1025.0,
+        640.5,
+        1137.5,
+        679.3
+      ],
+      "text": "1234567",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        305.6,
+        734.9,
+        393.1,
+        773.7
+      ],
+      "text": "김미경",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        1025.0,
+        734.9,
+        1137.5,
+        773.7
+      ],
+      "text": "2345678",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        243.0,
+        1018.2,
+        330.5,
+        1057.1
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    }
+  ]
+}

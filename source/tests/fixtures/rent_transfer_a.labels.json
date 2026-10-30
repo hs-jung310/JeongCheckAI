@@ -1,0 +1,241 @@
+{
+  "doc_type": "rent_transfer",
+  "file": "rent_transfer_a.pdf",
+  "coord": "pt",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        114.14,
+        192.03,
+        147.14,
+        206.66
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        136.14,
+        224.03,
+        217.87,
+        238.66
+      ],
+      "text": "110-482-917305",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        99.27,
+        256.03,
+        174.94,
+        270.66
+      ],
+      "text": "010-4821-7730",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        103.14,
+        288.03,
+        136.14,
+        302.66
+      ],
+      "text": "박준호",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110.27,
+        352.03,
+        204.12,
+        366.66
+      ],
+      "text": "123456-01-234567",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        151.01,
+        448.03,
+        184.01,
+        462.66
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        114.14,
+        192.03,
+        147.14,
+        206.66
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        136.14,
+        224.03,
+        217.87,
+        238.66
+      ],
+      "text": "110-482-917305",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 2,
+      "bbox": [
+        99.27,
+        256.03,
+        174.94,
+        270.66
+      ],
+      "text": "010-4821-7730",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 2,
+      "bbox": [
+        103.14,
+        288.03,
+        136.14,
+        302.66
+      ],
+      "text": "박준호",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        110.27,
+        352.03,
+        204.12,
+        366.66
+      ],
+      "text": "123456-01-234567",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 2,
+      "bbox": [
+        151.01,
+        448.03,
+        184.01,
+        462.66
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        114.14,
+        192.03,
+        147.14,
+        206.66
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        136.14,
+        224.03,
+        217.87,
+        238.66
+      ],
+      "text": "110-482-917305",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 3,
+      "bbox": [
+        99.27,
+        256.03,
+        174.94,
+        270.66
+      ],
+      "text": "010-4821-7730",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 3,
+      "bbox": [
+        103.14,
+        288.03,
+        136.14,
+        302.66
+      ],
+      "text": "박준호",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        110.27,
+        352.03,
+        204.12,
+        366.66
+      ],
+      "text": "123456-01-234567",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 3,
+      "bbox": [
+        151.01,
+        448.03,
+        184.01,
+        462.66
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    }
+  ]
+}

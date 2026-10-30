@@ -1,0 +1,144 @@
+[
+  {
+    "name": "b_ok",
+    "docs": [
+      "lc_ok",
+      "rt_ok",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_required_docs": [
+        "PASS"
+      ],
+      "x_recipient_is_lessor": [
+        "PASS"
+      ],
+      "x_amount_eq_rent": [
+        "PASS"
+      ],
+      "x_months_since_contract": [
+        "PASS"
+      ],
+      "x_lessor_not_family": [
+        "PASS"
+      ]
+    }
+  },
+  {
+    "name": "b_recipient_mismatch",
+    "docs": [
+      "lc_ok",
+      "rt_other_recipient",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_recipient_is_lessor": [
+        "WARN"
+      ]
+    }
+  },
+  {
+    "name": "b_payee_in_terms",
+    "docs": [
+      "lc_payee",
+      "rt_other_recipient",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_recipient_is_lessor": [
+        "PASS",
+        "WARN",
+        "UNKNOWN"
+      ]
+    },
+    "note": "정책 결정 대기: 지금 정책은 특약의 받는 사람을 가려서 UNKNOWN. 특약을 남기기로 하면 PASS만 허용"
+  },
+  {
+    "name": "b_co_lessor",
+    "docs": [
+      "lc_co_lessor",
+      "rt_other_recipient",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_recipient_is_lessor": [
+        "WARN"
+      ]
+    },
+    "note": "수취인 박서윤 ≠ 공동임대인 김미라 → WARN"
+  },
+  {
+    "name": "b_amount_low",
+    "docs": [
+      "lc_ok",
+      "rt_amount_low",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_amount_eq_rent": [
+        "WARN"
+      ]
+    }
+  },
+  {
+    "name": "b_amount_with_fee",
+    "docs": [
+      "lc_ok",
+      "rt_amount_with_fee",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_amount_eq_rent": [
+        "PASS"
+      ]
+    }
+  },
+  {
+    "name": "b_late_contract",
+    "docs": [
+      "lc_march_start",
+      "rt_apr_may",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_months_since_contract": [
+        "PASS"
+      ]
+    },
+    "note": "rt_months WARN이 PASS로 바뀌어야 함"
+  },
+  {
+    "name": "b_lessor_parent",
+    "docs": [
+      "lc_parent_lessor",
+      "rt_ok",
+      "fr_ok",
+      "ac_ok"
+    ],
+    "checks": {
+      "x_lessor_not_family": [
+        "FAIL"
+      ]
+    }
+  },
+  {
+    "name": "b_missing_consent",
+    "docs": [
+      "lc_ok",
+      "rt_ok",
+      "fr_ok"
+    ],
+    "checks": {
+      "x_required_docs": [
+        "FAIL"
+      ]
+    }
+  }
+]

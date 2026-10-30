@@ -1,0 +1,128 @@
+{
+  "doc_type": "family_relation",
+  "file": "hard/rot90_family.png",
+  "coord": "pt",
+  "transform": [
+    [
+      1.7008983321491015e-16,
+      -2.7777777777777777,
+      2399.0
+    ],
+    [
+      2.7777777777777777,
+      1.7008983321491015e-16,
+      59.99999999999977
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        245.56,
+        128.57,
+        262.91,
+        142.54
+      ],
+      "text": "209",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        196.57,
+        141.5,
+        210.54
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        196.57,
+        409.49,
+        210.54
+      ],
+      "text": "2345678",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        230.57,
+        141.5,
+        244.54
+      ],
+      "text": "이정훈",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        230.57,
+        409.49,
+        244.54
+      ],
+      "text": "1234567",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        110,
+        264.57,
+        141.5,
+        278.54
+      ],
+      "text": "김미경",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        369.01,
+        264.57,
+        409.49,
+        278.54
+      ],
+      "text": "2345678",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        87.49,
+        366.57,
+        118.99,
+        380.54
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": null,
+      "should_mask": false
+    }
+  ]
+}

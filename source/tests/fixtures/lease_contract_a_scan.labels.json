@@ -1,0 +1,241 @@
+{
+  "doc_type": "lease_contract",
+  "file": "lease_contract_a_scan.pdf",
+  "coord": "pt",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        207.94,
+        197.66,
+        232.76,
+        210.3
+      ],
+      "text": "123-4",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        238.18,
+        197.66,
+        297.15,
+        210.3
+      ],
+      "text": "101동 1203호",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        277.89,
+        401.66,
+        358.94,
+        414.3
+      ],
+      "text": "123456-01-234567",
+      "category": "account",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        209.09,
+        435.66,
+        237.59,
+        448.3
+      ],
+      "text": "윤재석",
+      "category": "name",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        240.48,
+        435.66,
+        305.83,
+        448.3
+      ],
+      "text": "010-7788-9900",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        118.17,
+        469.66,
+        146.67,
+        482.3
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "lessee",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        258.44,
+        537.66,
+        268.9,
+        550.3
+      ],
+      "text": "45",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        274.32,
+        537.66,
+        289.05,
+        550.3
+      ],
+      "text": "3층",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        207.71,
+        571.66,
+        244.34,
+        584.3
+      ],
+      "text": "1234567",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        314.42,
+        571.66,
+        379.77,
+        584.3
+      ],
+      "text": "010-2345-6789",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        454.42,
+        571.66,
+        482.92,
+        584.3
+      ],
+      "text": "박준호",
+      "category": "name",
+      "role": "lessor",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        258.44,
+        605.66,
+        283.26,
+        618.3
+      ],
+      "text": "123-4",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        288.68,
+        605.66,
+        347.65,
+        618.3
+      ],
+      "text": "101동 1203호",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        207.71,
+        639.66,
+        244.34,
+        652.3
+      ],
+      "text": "2345678",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        314.42,
+        639.66,
+        379.77,
+        652.3
+      ],
+      "text": "010-4821-7730",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        454.42,
+        639.66,
+        482.92,
+        652.3
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "lessee",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        352.34,
+        673.66,
+        380.84,
+        686.3
+      ],
+      "text": "김민수",
+      "category": "name",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        444.42,
+        673.66,
+        499.3,
+        686.3
+      ],
+      "text": "02-333-4444",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    }
+  ]
+}

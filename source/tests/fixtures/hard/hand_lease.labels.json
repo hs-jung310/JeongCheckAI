@@ -1,0 +1,258 @@
+{
+  "doc_type": "lease_contract",
+  "file": "hard/hand_lease.png",
+  "coord": "pt",
+  "transform": [
+    [
+      2.776825902709881,
+      0.07271374529964765,
+      59.66927986164427
+    ],
+    [
+      -0.07271374529964765,
+      2.776825902709881,
+      103.03600621754295
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        198.44,
+        197.66,
+        223.26,
+        210.3
+      ],
+      "text": "56-12",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        228.68,
+        197.66,
+        282.42,
+        210.3
+      ],
+      "text": "202동 304호",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        277.89,
+        401.66,
+        358.94,
+        414.3
+      ],
+      "text": "352-910384-55107",
+      "category": "account",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        209.09,
+        431.3,
+        235.31,
+        449.77
+      ],
+      "text": "한승우",
+      "category": "name",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        238.2,
+        435.66,
+        303.55,
+        448.3
+      ],
+      "text": "010-3141-5926",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        118.17,
+        465.3,
+        147.03,
+        483.77
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "lessee",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        248.94,
+        537.66,
+        264.63,
+        550.3
+      ],
+      "text": "210",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        270.05,
+        537.66,
+        284.79,
+        550.3
+      ],
+      "text": "2층",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        207.71,
+        571.66,
+        244.34,
+        584.3
+      ],
+      "text": "2456789",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        314.42,
+        571.66,
+        379.77,
+        584.3
+      ],
+      "text": "010-5512-3390",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        454.42,
+        567.3,
+        482.41,
+        585.77
+      ],
+      "text": "정다은",
+      "category": "name",
+      "role": "lessor",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        248.94,
+        605.66,
+        273.76,
+        618.3
+      ],
+      "text": "56-12",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        279.18,
+        605.66,
+        332.92,
+        618.3
+      ],
+      "text": "202동 304호",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        207.71,
+        639.66,
+        244.34,
+        652.3
+      ],
+      "text": "4123456",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        314.42,
+        639.66,
+        379.77,
+        652.3
+      ],
+      "text": "010-9183-2264",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        454.42,
+        635.3,
+        483.27,
+        653.77
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "lessee",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        352.34,
+        669.3,
+        382.23,
+        687.77
+      ],
+      "text": "오세라",
+      "category": "name",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        444.42,
+        673.66,
+        499.3,
+        686.3
+      ],
+      "text": "02-877-1234",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    }
+  ]
+}

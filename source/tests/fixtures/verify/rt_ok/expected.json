@@ -1,0 +1,81 @@
+{
+  "scenario": "rt_ok",
+  "doc_type": "rent_transfer",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf",
+    "photo_masked.png"
+  ],
+  "fields": {
+    "transfers": [
+      {
+        "date": "2026-02-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      },
+      {
+        "date": "2026-03-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      },
+      {
+        "date": "2026-04-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      }
+    ],
+    "issue_date": "2026-05-02"
+  },
+  "photo_fields": {
+    "transfers": [
+      {
+        "date": "2026-02-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      }
+    ],
+    "issue_date": "2026-05-02"
+  },
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "rt_period": [
+      "PASS"
+    ],
+    "rt_months": [
+      "PASS"
+    ],
+    "rt_issued_after_period": [
+      "PASS"
+    ],
+    "rt_required_fields": [
+      "PASS"
+    ],
+    "rt_recipient_unmasked": [
+      "PASS"
+    ],
+    "rt_alt_doc_signed": [
+      "PASS",
+      "SKIP"
+    ]
+  },
+  "photo_checks": {
+    "rt_months": [
+      "WARN"
+    ],
+    "rt_issued_after_period": [
+      "PASS",
+      "WARN"
+    ]
+  },
+  "note": "",
+  "masked_count": 3
+}

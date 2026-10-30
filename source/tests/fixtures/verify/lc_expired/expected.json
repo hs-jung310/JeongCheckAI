@@ -1,0 +1,39 @@
+{
+  "scenario": "lc_expired",
+  "doc_type": "lease_contract",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "contract_kind": "임대차계약서",
+    "lessor_name": "박준호",
+    "lessor_birth": "1975-03-15",
+    "co_lessor_names": [],
+    "lessee_name": "이서연",
+    "lessee_birth": "1999-01-01",
+    "address": "서울특별시 마포구 월드컵로 123-4, 101동 1203호",
+    "contract_start": "2024-03-01",
+    "contract_end": "2026-02-28",
+    "deposit": 10000000,
+    "monthly_rent": 550000,
+    "payee": null
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "lc_period": [
+      "WARN"
+    ],
+    "lc_fixed_date": [
+      "PASS"
+    ],
+    "lc_signatures": [
+      "PASS"
+    ]
+  },
+  "photo_checks": {},
+  "note": "",
+  "masked_count": 12
+}

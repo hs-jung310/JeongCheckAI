@@ -1,0 +1,41 @@
+{
+  "scenario": "rt_history_capture",
+  "doc_type": "rent_transfer",
+  "doc_type_ok": false,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "transfers": [
+      {
+        "date": "2026-02-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      },
+      {
+        "date": "2026-03-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      },
+      {
+        "date": "2026-04-25",
+        "amount": 550000,
+        "recipient_name": "박준호",
+        "recipient_account": "123456-01-234567",
+        "sender_name": "이서연"
+      }
+    ],
+    "issue_date": "2026-05-02"
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {},
+  "photo_checks": {},
+  "note": "통장 거래내역 화면 → 서류 종류 FAIL, 이후 체크 생략",
+  "masked_count": 1
+}

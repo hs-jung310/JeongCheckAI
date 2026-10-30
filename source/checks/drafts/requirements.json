@@ -1,0 +1,588 @@
+{
+  "description": "공고문·FAQ·별지 서식의 제출서류 요건 → 체크 대조표 (공고 → 체크 역방향 확인). 요건마다 covered_by(체크 ID) 또는 out_of_scope(처리 주체와 이유) 중 하나가 있어야 한다. scripts/validate_checks.py가 인용문 원문 존재·체크 ID 존재·연결 안 된 체크를 확인한다.",
+  "spec_version": "2026-1440.draft3",
+  "requirements": [
+    {
+      "id": "R-common-1",
+      "doc_type": "all",
+      "clause_id": "notice:3.제출서류",
+      "quote": "모든 서류는 주민등록번호 뒷자리를 지우고",
+      "out_of_scope": {
+        "by": "masking",
+        "reason": "마스킹 정책 common.mask: rrn (사전동의서는 예외, R-ac-1)"
+      }
+    },
+    {
+      "id": "R-common-2",
+      "doc_type": "all",
+      "clause_id": "faq:Q36",
+      "quote": "본인을 제외한 모든 사람의 주민등록번호 뒷자리는 지우고",
+      "out_of_scope": {
+        "by": "masking",
+        "reason": "본인 것까지 가려도 허용 범위. 마스킹이 모두 가림"
+      }
+    },
+    {
+      "id": "R-common-3",
+      "doc_type": "all",
+      "clause_id": "notice:3.제출서류",
+      "quote": "PDF 파일로 제출",
+      "out_of_scope": {
+        "by": "app",
+        "reason": "제출 파일 형식은 앱이 PDF로 만들어 제출 (사진 업로드도 PDF 변환)"
+      }
+    },
+    {
+      "id": "R-common-4",
+      "doc_type": "all",
+      "clause_id": "notice:3.제출서류.필수서류",
+      "quote": "필수서류 미제출 시 자격요건 심사 탈락",
+      "covered_by": [
+        "x_required_docs"
+      ]
+    },
+    {
+      "id": "R-lc-1",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "확정일자가 날인된 임대차계약서 전체 사본 1부",
+      "covered_by": [
+        "lc_fixed_date",
+        "lc_full_copy"
+      ]
+    },
+    {
+      "id": "R-lc-2",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "임대인, 임차인의 성명 및 생년월일",
+      "covered_by": [
+        "lc_parties"
+      ]
+    },
+    {
+      "id": "R-lc-3",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "확정일자 또는 공인중개사 날인",
+      "covered_by": [
+        "lc_fixed_date"
+      ]
+    },
+    {
+      "id": "R-lc-4",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "임차주택 소재지, 임대차 계약기간, 임차보증금, 월세금액",
+      "covered_by": [
+        "lc_terms"
+      ],
+      "note": "소재지 동·호를 마스킹하면 소재지 확인이 불완전해질 수 있음 — 마스킹 정책 팀 결정 필요"
+    },
+    {
+      "id": "R-lc-5",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "임대차계약서와 임대차 건물 등기부등본 사본  ※ 공고일 이후 발급분",
+      "out_of_scope": {
+        "by": "other_doc",
+        "reason": "확정일자 대체 서류(등기부등본·신고필증)는 업로드 슬롯에 없음. lc_fixed_date 실패 시 fix_hint로 안내. 슬롯 추가 여부는 팀 결정"
+      }
+    },
+    {
+      "id": "R-lc-6",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "등기부등본상 임차주택의 소유주와 임대차계약서상 임대인 성명이 동일해야",
+      "out_of_scope": {
+        "by": "other_doc",
+        "reason": "등기부등본 슬롯이 없어 대조 불가 (R-lc-5와 같이 결정)"
+      }
+    },
+    {
+      "id": "R-lc-7",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "임대인과 임차인의 성명, 생년월일, 도장 또는 서명 날인",
+      "covered_by": [
+        "lc_parties",
+        "lc_signatures"
+      ]
+    },
+    {
+      "id": "R-lc-8",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "(임대)사업자등록증 사본 ※ 사업자등록증 상 소재지와 계약서 상 소재지가 동일해야함",
+      "out_of_scope": {
+        "by": "other_doc",
+        "reason": "고시원 등의 사업자등록증은 슬롯 없음"
+      }
+    },
+    {
+      "id": "R-lc-9",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "전대인의 임대차 계약서",
+      "out_of_scope": {
+        "by": "other_doc",
+        "reason": "전대차는 원 계약서가 추가로 필요 — 슬롯 없음, 안내만"
+      }
+    },
+    {
+      "id": "R-lc-10",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q34",
+      "quote": "임대차 계약서가 여러 장인 경우 전체를 하나의 PDF 파일로",
+      "covered_by": [
+        "lc_full_copy"
+      ]
+    },
+    {
+      "id": "R-lc-11",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q40",
+      "quote": "임대차계약서 없이 주택 임대차 계약 신고필증만 제출할",
+      "covered_by": [
+        "lease_contract.doc_type"
+      ],
+      "note": "서류 종류 확인(검증 2단계): reject_examples에 '신고필증만 단독 제출'"
+    },
+    {
+      "id": "R-lc-12",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q42",
+      "quote": "확정일자가 있는 기존계약서와 새로 작성한 계약서를 함께",
+      "covered_by": [
+        "lc_fixed_date"
+      ],
+      "note": "새 계약서에 확정일자가 없을 때 fix_hint에 기존 계약서 함께 제출 안내 추가 필요 (TODO)"
+    },
+    {
+      "id": "R-lc-13",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q43",
+      "quote": "임차료는 매월 자녀 김○○에게 입금한다",
+      "covered_by": [
+        "lc_payee_in_terms",
+        "x_recipient_is_lessor"
+      ],
+      "note": "특약의 받는 사람 성명·계좌를 마스킹하면 확인 불가 — 마스킹 정책 팀 결정 필요"
+    },
+    {
+      "id": "R-lc-14",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q52",
+      "quote": "묵시적으로 연장되어",
+      "covered_by": [
+        "lc_period"
+      ]
+    },
+    {
+      "id": "R-lc-15",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q58",
+      "quote": "거주확인서 내에는 거주기간 및 월차임이 명시되어야",
+      "covered_by": [
+        "lc_terms"
+      ]
+    },
+    {
+      "id": "R-lc-16",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:2.사업신청제외대상자.o9",
+      "quote": "임대인(임차건물 집주인)이 ‘배우자’이거나 신청인의 ‘부모’인 경우",
+      "covered_by": [
+        "x_lessor_not_family"
+      ]
+    },
+    {
+      "id": "R-rt-1",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "신청일 기준 최근 3개월(’26.2~4월)간 월세 이체 내역",
+      "covered_by": [
+        "rt_period",
+        "rt_months",
+        "rt_issued_after_period"
+      ]
+    },
+    {
+      "id": "R-rt-2",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "이체 일자(연월일), 임대인 성명 또는 임대인 계좌번호, 월세 금액이 명시되어야 함",
+      "covered_by": [
+        "rt_required_fields"
+      ]
+    },
+    {
+      "id": "R-rt-3",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "임대인 성명 또는 계좌번호 명시될 경우, 마스킹 없이 전체 표기",
+      "covered_by": [
+        "rt_recipient_unmasked"
+      ],
+      "note": "마스킹 정책 rent_transfer keep: name.recipient, account.recipient"
+    },
+    {
+      "id": "R-rt-4",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "월세 받는 사람이 계약서상 임대인과 다를 경우, 특약사항에 실제 월세를",
+      "covered_by": [
+        "x_recipient_is_lessor",
+        "lc_payee_in_terms"
+      ]
+    },
+    {
+      "id": "R-rt-5",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "차임 지급 기일이 도래하지 않아 월세 이체내역이 없는 경우, 보증금 잔금 이체내역",
+      "covered_by": [
+        "rt_period"
+      ],
+      "note": "accept_types에 보증금 잔금 이체확인증 포함. 잔금 이체는 월세보다 금액이 커서 x_amount_eq_rent도 통과"
+    },
+    {
+      "id": "R-rt-6",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "월세 이체내역이 최근 1개월분만 있을 경우에는 1개월분 자료만 제출",
+      "covered_by": [
+        "rt_months",
+        "x_months_since_contract"
+      ]
+    },
+    {
+      "id": "R-rt-7",
+      "doc_type": "rent_transfer",
+      "clause_id": "notice:3.제출서류.②",
+      "quote": "‘월차임 납부확인서’ 다운로드",
+      "covered_by": [
+        "rt_alt_doc_signed"
+      ],
+      "note": "accept_types에 월차임 납부확인서 포함"
+    },
+    {
+      "id": "R-rt-8",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q44",
+      "quote": "임대차 계약 3월, 4 ~ 5월 월세 이체 : 4, 5월 월세 이체 내역 제출",
+      "covered_by": [
+        "x_months_since_contract",
+        "rt_period"
+      ],
+      "note": "5월(마감 5/19까지) 이체도 기간 안으로 인정"
+    },
+    {
+      "id": "R-rt-9",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q45",
+      "quote": "임대차계약서상 임대인 성명으로 월세 이체가 되고 있다면 신청 가능",
+      "covered_by": [
+        "x_amount_eq_rent",
+        "x_recipient_is_lessor"
+      ]
+    },
+    {
+      "id": "R-rt-10",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q46",
+      "quote": "신청접수 종료일 5월 19일 이내로 잔금(보증금) 납부한 이체내역",
+      "covered_by": [
+        "rt_period"
+      ]
+    },
+    {
+      "id": "R-rt-11",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q47",
+      "quote": "제출 서류 내 임대인의 정보 확인되어야 함",
+      "covered_by": [
+        "rt_required_fields"
+      ]
+    },
+    {
+      "id": "R-rt-12",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q48",
+      "quote": "내용 및 임대인 서명날인 포함",
+      "covered_by": [
+        "rt_alt_doc_signed"
+      ]
+    },
+    {
+      "id": "R-rt-13",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q49",
+      "quote": "이체한 사람 명의가 신청인과 달라도 신청 가능합니다",
+      "out_of_scope": {
+        "by": "intentional",
+        "reason": "허용 조건 — 보내는 사람은 검사하지 않는다 (탈락으로 안내하면 안 됨)"
+      }
+    },
+    {
+      "id": "R-rt-14",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q58",
+      "quote": "납부 증명서에는 납일일자 및 납입금액이 명시되어야 합니다",
+      "covered_by": [
+        "rt_required_fields"
+      ]
+    },
+    {
+      "id": "R-rt-15",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q58",
+      "quote": "모든 서류는 운영기관의 직인 날인이 있어야 합니다",
+      "covered_by": [
+        "rt_alt_doc_signed"
+      ]
+    },
+    {
+      "id": "R-fr-1",
+      "doc_type": "family_relation",
+      "clause_id": "notice:3.제출서류.③",
+      "quote": "가족관계증명서(본인 기준 상세증명서)",
+      "covered_by": [
+        "fr_detail"
+      ]
+    },
+    {
+      "id": "R-fr-2",
+      "doc_type": "family_relation",
+      "clause_id": "notice:3.제출서류.③",
+      "quote": "공고일 이후 발급분",
+      "covered_by": [
+        "fr_issue_date"
+      ]
+    },
+    {
+      "id": "R-fr-3",
+      "doc_type": "family_relation",
+      "clause_id": "faq:Q33",
+      "quote": "공공기관에서 발급받은 제출서류는 공고일 이후 발급받은 서류이어야 합니다",
+      "covered_by": [
+        "fr_issue_date"
+      ],
+      "note": "4종 중 공공기관 발급 서류는 가족관계증명서뿐. 이체확인증(은행)·계약서·사전동의서는 해당 없음"
+    },
+    {
+      "id": "R-fr-4",
+      "doc_type": "family_relation",
+      "clause_id": "faq:Q35",
+      "quote": "발급기관의 장 직인 날인이 있어야 합니다",
+      "covered_by": [
+        "fr_seal"
+      ]
+    },
+    {
+      "id": "R-ac-1",
+      "doc_type": "admin_consent",
+      "clause_id": "notice:3.제출서류.④",
+      "quote": "주민등록번호 전체 기재",
+      "covered_by": [
+        "ac_rrn_full"
+      ],
+      "note": "마스킹 정책 admin_consent keep: rrn"
+    },
+    {
+      "id": "R-ac-2",
+      "doc_type": "admin_consent",
+      "clause_id": "notice:3.제출서류.④",
+      "quote": "서명 필수",
+      "covered_by": [
+        "ac_signature"
+      ]
+    },
+    {
+      "id": "R-ac-3",
+      "doc_type": "admin_consent",
+      "clause_id": "notice:3.제출서류.④",
+      "quote": "비동의 시 공고일 기준 건강보험 자격 확인서, 최근 소득금액증명원, 주민등록등․초본 별도 제출",
+      "out_of_scope": {
+        "by": "other_doc",
+        "reason": "비동의 대체 서류 3종은 슬롯 없음 — 앱에서 동의 여부만 묻고 안내"
+      }
+    },
+    {
+      "id": "R-ac-4",
+      "doc_type": "admin_consent",
+      "clause_id": "form:서식4",
+      "quote": "본인이 건강보험상 피부양자일 경우 부양자의 개인정보 제공 및 동의가 필요합니다",
+      "covered_by": [
+        "ac_dependent_signature"
+      ]
+    },
+    {
+      "id": "R-lc-17",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "기숙사의 경우 기관 날인된 입실확인서 제출",
+      "covered_by": [
+        "lc_signatures"
+      ]
+    },
+    {
+      "id": "R-lc-18",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "전대인과 전차인의 성명, 생년월일, 도장 또는 서명 날인, 임차보증금과 월세금액, 계약일자, 소재지",
+      "covered_by": [
+        "lc_parties",
+        "lc_signatures",
+        "lc_terms"
+      ]
+    },
+    {
+      "id": "R-lc-19",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "“확정일자 부여현황”은 신고필증이 아님",
+      "covered_by": [
+        "lease_contract.doc_type"
+      ],
+      "note": "reject_examples: 확정일자 부여현황"
+    },
+    {
+      "id": "R-lc-20",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "입실확인서 등이 없는 경우 붙임양식(실거주 확인서) 참조",
+      "covered_by": [
+        "lease_contract.doc_type"
+      ],
+      "note": "accept_types: 실거주 확인서(별지 서식1)"
+    },
+    {
+      "id": "R-lc-21",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q59",
+      "quote": "월세 납부일을 기준으로 신청일이 포함되게 계약기간을",
+      "covered_by": [
+        "lc_period"
+      ],
+      "note": "고시원·기숙사는 계약기간 만료로 보지 않음"
+    },
+    {
+      "id": "R-lc-22",
+      "doc_type": "lease_contract",
+      "clause_id": "faq:Q41",
+      "quote": "②(임대)사업자등록증 또는 건물 등기부등본 사본 2가지를 같이 제출",
+      "out_of_scope": {
+        "by": "other_doc",
+        "reason": "하숙·고시원의 사업자등록증·등기부등본 슬롯 없음 (R-lc-8과 같이 결정)"
+      }
+    },
+    {
+      "id": "R-rt-16",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q43",
+      "quote": "임대차계약서상 공동명의인에게 월세를 납부하실 경우, 변경 신청은 하지 않으셔도 됩니다",
+      "covered_by": [
+        "x_recipient_is_lessor"
+      ],
+      "note": "공동명의 임대인(co_lessor_names)에게 낸 월세도 인정"
+    },
+    {
+      "id": "R-rt-17",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q46",
+      "quote": "이체일자, 임대인성명(또는 임대인 계좌번호), 금액이 명시되어야 함",
+      "covered_by": [
+        "rt_required_fields"
+      ]
+    },
+    {
+      "id": "R-rt-18",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q46",
+      "quote": "특별한 사정(현금납부, 보증금에서 월세 차감 등)이 있는 경우 월차임납부확인서",
+      "covered_by": [
+        "rt_alt_doc_signed"
+      ]
+    },
+    {
+      "id": "R-rt-19",
+      "doc_type": "rent_transfer",
+      "clause_id": "faq:Q47",
+      "quote": "‘개인 매출 거래 확인서’ 또는 ‘이용내역 확인서’",
+      "covered_by": [
+        "rent_transfer.doc_type"
+      ],
+      "note": "accept_types: 카드사 확인서"
+    },
+    {
+      "id": "R-common-5",
+      "doc_type": "all",
+      "clause_id": "faq:Q50",
+      "quote": "필수 제출서류 누락 시 자격 심사에서 탈락",
+      "covered_by": [
+        "x_required_docs"
+      ]
+    },
+    {
+      "id": "R-common-6",
+      "doc_type": "all",
+      "clause_id": "faq:Q37",
+      "quote": "부모 성명 기재란에 부모 성명을 모두 기재하여야 하며, 가족관계증명서도 제출",
+      "covered_by": [
+        "x_lessor_not_family"
+      ],
+      "note": "부모 성명 입력은 앱 신청서 단계"
+    },
+    {
+      "id": "R-extra-1",
+      "doc_type": "single_parent_cert",
+      "clause_id": "notice:3.제출서류.한부모가족증명서",
+      "quote": "한부모가족 증명서 ※ 공고일 이후 발급분",
+      "out_of_scope": {
+        "by": "no_slot",
+        "reason": "추가서류 — 업로드 슬롯 없음. 슬롯을 만들면 발급일 ≥ 2026-04-30 체크 필요"
+      }
+    },
+    {
+      "id": "R-extra-2",
+      "doc_type": "fraud_victim_decision",
+      "clause_id": "notice:3.제출서류.o8",
+      "quote": "신청일 이전 결정되어야 함",
+      "out_of_scope": {
+        "by": "no_slot",
+        "reason": "추가서류 — 슬롯 없음. 슬롯을 만들면 결정일 ≤ 신청일 체크 필요"
+      }
+    },
+    {
+      "id": "R-extra-3",
+      "doc_type": "military_record",
+      "clause_id": "notice:3.제출서류.o9",
+      "quote": "병적증명서 또는 병역사항이 기재된 주민등록초본 ※ 공고일 이후 발급분",
+      "out_of_scope": {
+        "by": "no_slot",
+        "reason": "추가서류 — 슬롯 없음. 슬롯을 만들면 발급일 ≥ 2026-04-30 체크 필요"
+      }
+    },
+    {
+      "id": "R-info-1",
+      "doc_type": "all",
+      "clause_id": "faq:Q50",
+      "quote": "’26. 5. 9.(수) 10:00 ~ 5. 19.(화) 18:00",
+      "out_of_scope": {
+        "by": "conflict",
+        "reason": "FAQ Q50의 신청 시작일(5.9.)이 공고(1.신청접수 '2026. 5. 6.(수)')와 다름. 5/6이 수요일이라 FAQ 오타로 보고 공고 기준 사용"
+      }
+    },
+    {
+      "id": "R-lc-23",
+      "doc_type": "lease_contract",
+      "clause_id": "notice:3.제출서류.①",
+      "quote": "2) 고시원, 고시텔, 게스트하우스 등은 아래",
+      "covered_by": [
+        "lc_fixed_date"
+      ],
+      "note": "입실확인서는 확정일자 체크 해당 없음(applies_when)"
+    }
+  ]
+}

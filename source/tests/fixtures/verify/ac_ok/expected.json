@@ -1,0 +1,33 @@
+{
+  "scenario": "ac_ok",
+  "doc_type": "admin_consent",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf",
+    "photo_masked.png"
+  ],
+  "fields": {
+    "applicant_name": "이서연",
+    "applicant_rrn": "990101-2345678",
+    "signed_date": "2026-05-07",
+    "is_dependent": false
+  },
+  "photo_fields": null,
+  "unknown": [],
+  "masked": [],
+  "checks": {
+    "ac_rrn_full": [
+      "PASS"
+    ],
+    "ac_signature": [
+      "PASS"
+    ],
+    "ac_dependent_signature": [
+      "PASS",
+      "SKIP"
+    ]
+  },
+  "photo_checks": {},
+  "note": "",
+  "masked_count": 1
+}

@@ -1,0 +1,63 @@
+[project]
+name = "jungcheck-ai"
+version = "0.1.0"
+description = "정착 정Check AI 서버 — 개인정보 마스킹 · 서류 검증"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # 공통: 문서 파싱 · 이미지 · 설정
+    "pymupdf>=1.26",
+    "pillow>=11.0",
+    "numpy",
+    "pyyaml",
+    "pydantic>=2.9",
+    "pydantic-settings",
+    "python-dotenv",
+]
+
+[dependency-groups]
+# 1단계: 마스킹 (로컬 모델, GPU) — RTX 5060 Ti(Blackwell, sm_120)는 CUDA 12.8+ 빌드 필요
+masking = [
+    "torch==2.11.0",
+    "transformers>=4.46",
+    "paddlepaddle-gpu==3.4.0",
+    "paddleocr==3.7.0",
+]
+# 2단계: 공고문 RAG · 검증 LLM
+rag = [
+    "openai>=1.55",
+    "chromadb>=1.0",
+    "sentence-transformers>=3.0",  # OpenAI 키가 없을 때 로컬 임베딩(BAAI/bge-m3)
+]
+# 3단계: API 서버
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]",
+    "python-multipart",
+]
+dev = [
+    "pytest",
+    "httpx",
+    "ipykernel",
+]
+
+[tool.uv]
+default-groups = ["dev", "masking", "rag", "api"]
+# Paddle·Torch의 Linux용 nvidia-* 의존성 버전이 충돌하므로 개발 환경(Windows)만 해석한다
+environments = ["sys_platform == 'win32'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "paddle-cu129"
+url = "https://www.paddlepaddle.org.cn/packages/stable/cu129/"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+paddlepaddle-gpu = { index = "paddle-cu129" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

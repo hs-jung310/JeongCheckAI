@@ -1,0 +1,241 @@
+{
+  "doc_type": "lease_contract",
+  "file": "lease_contract_b_photo.png",
+  "coord": "px",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        551.2,
+        549.1,
+        620.2,
+        584.2
+      ],
+      "text": "56-12",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        635.2,
+        549.1,
+        784.5,
+        584.2
+      ],
+      "text": "202동 304호",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        771.9,
+        1115.7,
+        997.1,
+        1150.8
+      ],
+      "text": "352-910384-55107",
+      "category": "account",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        580.8,
+        1210.2,
+        660.0,
+        1245.3
+      ],
+      "text": "한승우",
+      "category": "name",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        668.0,
+        1210.2,
+        849.5,
+        1245.3
+      ],
+      "text": "010-3141-5926",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        328.2,
+        1304.6,
+        407.4,
+        1339.7
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "lessee",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        691.5,
+        1493.5,
+        735.1,
+        1528.6
+      ],
+      "text": "210",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        750.1,
+        1493.5,
+        791.1,
+        1528.6
+      ],
+      "text": "2층",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        577.0,
+        1587.9,
+        678.7,
+        1623.1
+      ],
+      "text": "2456789",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        873.4,
+        1587.9,
+        1054.9,
+        1623.1
+      ],
+      "text": "010-5512-3390",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        1262.3,
+        1587.9,
+        1341.4,
+        1623.1
+      ],
+      "text": "정다은",
+      "category": "name",
+      "role": "lessor",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        691.5,
+        1682.4,
+        760.4,
+        1717.5
+      ],
+      "text": "56-12",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        775.5,
+        1682.4,
+        924.8,
+        1717.5
+      ],
+      "text": "202동 304호",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        577.0,
+        1776.8,
+        678.7,
+        1811.9
+      ],
+      "text": "4123456",
+      "category": "rrn",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        873.4,
+        1776.8,
+        1054.9,
+        1811.9
+      ],
+      "text": "010-9183-2264",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        1262.3,
+        1776.8,
+        1341.4,
+        1811.9
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "lessee",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        978.7,
+        1871.3,
+        1057.9,
+        1906.4
+      ],
+      "text": "오세라",
+      "category": "name",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        1234.5,
+        1871.3,
+        1386.9,
+        1906.4
+      ],
+      "text": "02-877-1234",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    }
+  ]
+}

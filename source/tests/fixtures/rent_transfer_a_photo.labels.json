@@ -1,0 +1,85 @@
+{
+  "doc_type": "rent_transfer",
+  "file": "rent_transfer_a_photo.png",
+  "coord": "px",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        317.1,
+        533.4,
+        408.7,
+        574.1
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        378.2,
+        622.3,
+        605.2,
+        662.9
+      ],
+      "text": "110-482-917305",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        275.8,
+        711.2,
+        485.9,
+        751.8
+      ],
+      "text": "010-4821-7730",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        286.5,
+        800.1,
+        378.2,
+        840.7
+      ],
+      "text": "박준호",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        306.3,
+        977.9,
+        567.0,
+        1018.5
+      ],
+      "text": "123456-01-234567",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        419.5,
+        1244.5,
+        511.1,
+        1285.2
+      ],
+      "text": "이서연",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "scenario": "ac_rrn_masked",
+  "doc_type": "admin_consent",
+  "doc_type_ok": true,
+  "inputs": [
+    "masked.pdf"
+  ],
+  "fields": {
+    "applicant_name": "이서연",
+    "applicant_rrn": "990101-2345678",
+    "signed_date": "2026-05-07",
+    "is_dependent": false
+  },
+  "photo_fields": null,
+  "unknown": [
+    "applicant_rrn"
+  ],
+  "masked": [
+    "applicant_rrn"
+  ],
+  "checks": {
+    "ac_rrn_full": [
+      "FAIL"
+    ],
+    "ac_signature": [
+      "PASS"
+    ],
+    "ac_dependent_signature": [
+      "PASS",
+      "SKIP"
+    ]
+  },
+  "photo_checks": {},
+  "note": "사용자가 주민번호 뒷자리를 가림 → 공고상 전체 기재 필요",
+  "masked_count": 1
+}

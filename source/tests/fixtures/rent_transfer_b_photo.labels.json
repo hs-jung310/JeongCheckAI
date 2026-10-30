@@ -1,0 +1,85 @@
+{
+  "doc_type": "rent_transfer",
+  "file": "rent_transfer_b_photo.png",
+  "coord": "px",
+  "items": [
+    {
+      "page": 1,
+      "bbox": [
+        555.6,
+        533.4,
+        647.2,
+        574.1
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        627.4,
+        622.3,
+        871.2,
+        662.9
+      ],
+      "text": "1002-731-845092",
+      "category": "account",
+      "role": "sender",
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        555.6,
+        711.2,
+        762.2,
+        751.8
+      ],
+      "text": "010 9183 2264",
+      "category": "phone",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        555.6,
+        800.1,
+        647.2,
+        840.7
+      ],
+      "text": "정다은",
+      "category": "name",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        555.6,
+        977.9,
+        816.2,
+        1018.5
+      ],
+      "text": "352-910384-55107",
+      "category": "account",
+      "role": "recipient",
+      "should_mask": false
+    },
+    {
+      "page": 1,
+      "bbox": [
+        555.6,
+        1244.5,
+        647.2,
+        1285.2
+      ],
+      "text": "최민지",
+      "category": "name",
+      "role": "sender",
+      "should_mask": false
+    }
+  ]
+}

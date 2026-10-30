@@ -1,0 +1,255 @@
+{
+  "doc_type": "rent_transfer",
+  "name": "이체확인증 (신청일 기준 최근 3개월 월세 이체 내역)",
+  "spec_version": "2026-1440.draft2",
+  "status": "draft",
+  "accept_types": [
+    "은행 계좌이체 확인증",
+    "인터넷뱅킹 이체확인증",
+    "보증금 잔금 이체확인증(월세 지급일 전인 경우)",
+    "카드사 개인 매출 거래 확인서·이용내역 확인서(카드 납부)",
+    "월차임 납부확인서(현금 납부·여러 달 선납, 임대인 서명날인)",
+    "기숙사 납부 증명서"
+  ],
+  "reject_examples": [
+    "통장 입출금 거래내역 조회 화면·캡처 (제목에 '거래내역'이 있고 받는 사람이 없음)",
+    "통장 사본",
+    "계좌개설 확인서"
+  ],
+  "fields": [
+    {
+      "key": "transfers",
+      "type": "list",
+      "description": "이체(납부) 건별 정보",
+      "items": {
+        "date": {
+          "type": "date",
+          "description": "이체 일자 (연월일)"
+        },
+        "amount": {
+          "type": "money",
+          "description": "이체 금액 (원)"
+        },
+        "recipient_name": {
+          "type": "string",
+          "description": "받는 분 성명",
+          "labels": [
+            "받는 분",
+            "받는분",
+            "수취인",
+            "예금주",
+            "받는 사람"
+          ]
+        },
+        "recipient_account": {
+          "type": "string",
+          "description": "받는 분 계좌번호",
+          "labels": [
+            "입금계좌",
+            "받는 계좌",
+            "수취계좌",
+            "입금 계좌"
+          ]
+        },
+        "sender_name": {
+          "type": "string",
+          "description": "보내는 분 성명 (신청인과 달라도 됨, FAQ Q49)",
+          "labels": [
+            "보내는 분",
+            "보내는분",
+            "의뢰인",
+            "보내는 사람"
+          ]
+        }
+      }
+    },
+    {
+      "key": "issue_date",
+      "type": "date",
+      "description": "확인증 발급(조회)일. 없으면 null"
+    }
+  ],
+  "params": {
+    "period_start": "2026-02-01",
+    "period_end": "2026-05-19",
+    "required_months": [
+      "2026-02",
+      "2026-03",
+      "2026-04"
+    ],
+    "note": "신청일 기준 최근 3개월 = '26.2~4월(공고 ②). 신청 마감 5/19까지의 5월 이체·잔금 이체도 인정(FAQ Q44·Q46)"
+  },
+  "checks": [
+    {
+      "id": "rt_period",
+      "label": "신청일 기준 최근 이체 내역",
+      "channel": "rule",
+      "basis": "explicit",
+      "rule": {
+        "op": "any_items",
+        "field": "transfers",
+        "rule": {
+          "op": "date_between",
+          "field": "date",
+          "from": "2026-02-01",
+          "to": "2026-05-19"
+        }
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "2026년 2월~신청일 사이의 월세 이체 내역이 하나도 없어요. 2·3·4월 월세 이체확인증을 내 주세요. 계약 후 아직 월세를 낸 적이 없다면 5월 19일까지 낸 보증금 잔금 이체 내역을 내요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "신청일 기준 최근 3개월(’26.2~4월)간 월세 이체 내역"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q46",
+          "quote": "신청접수 종료일 5월 19일 이내로 잔금(보증금) 납부한 이체내역"
+        }
+      ],
+      "note": "기간 밖 이체(1월 이전 등)는 다른 체크에서도 세지 않는다"
+    },
+    {
+      "id": "rt_months",
+      "label": "2·3·4월 이체 내역",
+      "channel": "rule",
+      "basis": "explicit",
+      "rule": {
+        "op": "one_per_month",
+        "field": "transfers[].date",
+        "months": [
+          "2026-02",
+          "2026-03",
+          "2026-04"
+        ]
+      },
+      "on_fail": "WARN",
+      "fix_hint": "2026년 2·3·4월 이체 내역이 모두 필요해요. 계약을 3월 이후에 했다면 계약 이후 달(5월 포함)만 내면 돼요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "신청일 기준 최근 3개월(’26.2~4월)간 월세 이체 내역"
+      },
+      "also": [
+        {
+          "clause_id": "notice:3.제출서류.②",
+          "quote": "월세 이체내역이 최근 1개월분만 있을 경우에는 1개월분 자료만 제출"
+        },
+        {
+          "clause_id": "faq:Q44",
+          "quote": "임대차 계약 3월, 4 ~ 5월 월세 이체 : 4, 5월 월세 이체 내역 제출"
+        }
+      ],
+      "note": "FAIL이 아니라 WARN: 계약 시작이 늦으면 적은 달 수도 인정. 계약서가 있으면 x_months_since_contract로 다시 판정"
+    },
+    {
+      "id": "rt_issued_after_period",
+      "label": "발급일이 4월 이체 이후",
+      "channel": "rule",
+      "basis": "derived",
+      "rule": {
+        "op": "any_of",
+        "rules": [
+          {
+            "op": "absent",
+            "field": "issue_date"
+          },
+          {
+            "op": "date_gte",
+            "field": "issue_date",
+            "value": "2026-04-01"
+          }
+        ]
+      },
+      "on_fail": "WARN",
+      "fix_hint": "4월 이전에 발급한 확인증이라 4월 이체 내역이 들어 있을 수 없어요. 4월 월세를 낸 뒤 다시 발급받아 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "신청일 기준 최근 3개월(’26.2~4월)간 월세 이체 내역"
+      },
+      "note": "공고에 '발급일' 조건이 적혀 있지는 않다. '신청일 기준 최근 3개월'에서 유도: 4월 이전 발급본은 4월 내역을 담을 수 없음. rt_months와 원인을 다르게 안내하려는 체크"
+    },
+    {
+      "id": "rt_required_fields",
+      "label": "이체 일자·받는 사람·금액 표기",
+      "channel": "rule",
+      "basis": "explicit",
+      "rule": {
+        "op": "all_items",
+        "field": "transfers",
+        "rule": {
+          "op": "all_of",
+          "rules": [
+            {
+              "op": "present",
+              "field": "date"
+            },
+            {
+              "op": "present",
+              "field": "amount"
+            },
+            {
+              "op": "any_of",
+              "rules": [
+                {
+                  "op": "present",
+                  "field": "recipient_name"
+                },
+                {
+                  "op": "present",
+                  "field": "recipient_account"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "이체 일자(연월일), 받는 분(임대인) 성명 또는 계좌번호, 금액이 모두 보이는 이체확인증으로 다시 발급받아 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "이체 일자(연월일), 임대인 성명 또는 임대인 계좌번호, 월세 금액이 명시되어야 함"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q47",
+          "quote": "제출 서류 내 임대인의 정보 확인되어야 함"
+        }
+      ]
+    },
+    {
+      "id": "rt_recipient_unmasked",
+      "label": "임대인 성명·계좌 가림 없이 표기",
+      "channel": "ai",
+      "basis": "explicit",
+      "question": "받는 분(임대인) 성명 또는 계좌번호가 가림(검은 박스, *** 등) 없이 전체가 보이는가?",
+      "on_fail": "FAIL",
+      "fix_hint": "받는 분 성명·계좌번호는 가리면 안 돼요. 마스킹 확인 화면에서 해당 박스를 풀어 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "임대인 성명 또는 계좌번호 명시될 경우, 마스킹 없이 전체 표기"
+      },
+      "masked_is_fail": true
+    },
+    {
+      "id": "rt_alt_doc_signed",
+      "label": "월차임 납부확인서·기숙사 납부증명 날인",
+      "channel": "ai",
+      "basis": "explicit",
+      "question": "이 서류가 은행 이체확인증이 아니라 월차임 납부확인서·기숙사 납부 증명서라면, 임대인 서명날인(납부확인서) 또는 운영기관 직인(기숙사)이 있는가? 은행 이체확인증이면 해당 없음.",
+      "on_fail": "FAIL",
+      "fix_hint": "월차임 납부확인서는 임대인 서명날인이, 기숙사 납부 증명서는 운영기관 직인이 있어야 해요.",
+      "source": {
+        "clause_id": "faq:Q48",
+        "quote": "내용 및 임대인 서명날인 포함"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q58",
+          "quote": "모든 서류는 운영기관의 직인 날인이 있어야 합니다"
+        }
+      ]
+    }
+  ],
+  "extract_per_page": true,
+  "note": "extract_per_page: 은행 이체확인증은 한 쪽에 한 건 → 쪽마다 추출해 합친다 (여러 쪽을 한 번에 넣으면 건을 빠뜨림, V3)"
+}

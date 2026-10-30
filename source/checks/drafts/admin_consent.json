@@ -1,0 +1,85 @@
+{
+  "doc_type": "admin_consent",
+  "name": "행정정보 공동이용 사전동의서 (별지 서식4)",
+  "spec_version": "2026-1440.draft1",
+  "status": "draft",
+  "accept_types": [
+    "행정정보 공동이용 사전동의서"
+  ],
+  "reject_examples": [
+    "개인정보 수집·이용 동의서(온라인 신청서의 동의 화면)"
+  ],
+  "fields": [
+    {
+      "key": "applicant_name",
+      "type": "string",
+      "description": "대상자(본인) 성명"
+    },
+    {
+      "key": "applicant_rrn",
+      "type": "string",
+      "description": "신청인 주민등록번호 (13자리 전체)",
+      "labels": [
+        "신청인 주민등록번호",
+        "주민등록번호"
+      ]
+    },
+    {
+      "key": "signed_date",
+      "type": "date",
+      "description": "작성일"
+    },
+    {
+      "key": "is_dependent",
+      "type": "boolean",
+      "description": "건강보험 피부양자라 부양자 칸을 쓴 경우"
+    }
+  ],
+  "checks": [
+    {
+      "id": "ac_rrn_full",
+      "label": "주민등록번호 전체 기재",
+      "channel": "rule",
+      "rule": {
+        "op": "matches",
+        "field": "applicant_rrn",
+        "pattern": "^\\d{6}-?[1-8]\\d{6}$"
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "이 서류는 주민등록번호 13자리를 모두 적어야 해요. 뒷자리를 가렸다면 마스킹 확인 화면에서 풀어 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.④",
+        "quote": "주민등록번호 전체 기재"
+      },
+      "note": "가려서 못 읽으면 UNKNOWN이 아니라 FAIL (공고가 전체 기재를 요구). 흐려서 못 읽으면 UNKNOWN",
+      "basis": "explicit",
+      "masked_is_fail": true
+    },
+    {
+      "id": "ac_signature",
+      "label": "본인 서명",
+      "channel": "ai",
+      "question": "대상자(본인) 성명 옆 ‘(서명 또는 인)’ 자리에 서명이나 도장이 있는가?",
+      "on_fail": "FAIL",
+      "fix_hint": "대상자(본인) 칸에 서명하거나 도장을 찍어 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.④",
+        "quote": "서명 필수"
+      },
+      "basis": "explicit"
+    },
+    {
+      "id": "ac_dependent_signature",
+      "label": "부양자 동의 (피부양자인 경우)",
+      "channel": "ai",
+      "question": "부양자 칸에 내용이 적혀 있다면 부양자 서명이나 도장도 있는가? 부양자 칸이 비어 있으면 해당 없음.",
+      "on_fail": "WARN",
+      "fix_hint": "건강보험 피부양자라면 부양자(부모 등)의 성명·주민등록번호·서명도 필요해요.",
+      "source": {
+        "clause_id": "form:서식4",
+        "quote": "본인이 건강보험상 피부양자일 경우 부양자의 개인정보 제공 및 동의가 필요합니다"
+      },
+      "basis": "explicit"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+
+# 원본 서류·중간 결과·벡터 DB는 올리지 않는다
+data/chroma/*
+data/tmp/*
+data/outputs/*
+!data/**/.gitkeep
+
+# 합성 테스트 서류 바이너리: 글꼴 전체가 들어가 1.7GB → 글꼴 서브셋으로 다시 만든 뒤 올린다.
+# 그 전에는 scripts/make_fixtures.py · make_hard_fixtures.py · make_verify_fixtures.py로 생성
+tests/fixtures/**/*.pdf
+tests/fixtures/**/*.png
+tests/fixtures/**/*.jpg

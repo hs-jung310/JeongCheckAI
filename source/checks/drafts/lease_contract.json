@@ -1,0 +1,299 @@
+{
+  "doc_type": "lease_contract",
+  "name": "확정일자가 날인된 임대차계약서 전체 사본",
+  "spec_version": "2026-1440.draft4",
+  "status": "draft",
+  "accept_types": [
+    "주택임대차계약서",
+    "전대차계약서",
+    "입실확인서(고시원·게스트하우스·기숙사)",
+    "실거주 확인서(별지 서식1)"
+  ],
+  "reject_examples": [
+    "주택 임대차 계약 신고필증만 단독 제출",
+    "확정일자 부여현황",
+    "등기부등본만 단독 제출"
+  ],
+  "fields": [
+    {
+      "key": "contract_kind",
+      "type": "string",
+      "description": "서류 종류: 임대차계약서 | 전대차계약서 | 입실확인서 | 기숙사 입실확인서 | 실거주 확인서"
+    },
+    {
+      "key": "lessor_name",
+      "type": "string",
+      "description": "임대인 성명"
+    },
+    {
+      "key": "lessor_birth",
+      "type": "date",
+      "description": "임대인 생년월일 (주민번호 앞자리 포함)"
+    },
+    {
+      "key": "co_lessor_names",
+      "type": "list",
+      "description": "공동명의 임대인 성명들 (있으면)"
+    },
+    {
+      "key": "lessee_name",
+      "type": "string",
+      "description": "임차인 성명"
+    },
+    {
+      "key": "lessee_birth",
+      "type": "date",
+      "description": "임차인 생년월일"
+    },
+    {
+      "key": "address",
+      "type": "string",
+      "description": "임차주택 소재지"
+    },
+    {
+      "key": "contract_start",
+      "type": "date",
+      "description": "계약 시작일"
+    },
+    {
+      "key": "contract_end",
+      "type": "date",
+      "description": "계약 종료일"
+    },
+    {
+      "key": "deposit",
+      "type": "money",
+      "description": "임차보증금 (원)"
+    },
+    {
+      "key": "monthly_rent",
+      "type": "money",
+      "description": "월세(차임, 관리비 제외) (원)"
+    },
+    {
+      "key": "payee",
+      "type": "object",
+      "description": "특약에 적힌 실제 월세 받는 사람 (임대인과 다를 때만)",
+      "items": {
+        "name": "string",
+        "account": "string"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "lc_parties",
+      "label": "임대인·임차인 성명과 생년월일",
+      "channel": "rule",
+      "rule": {
+        "op": "all_of",
+        "rules": [
+          {
+            "op": "present",
+            "field": "lessor_name"
+          },
+          {
+            "op": "present",
+            "field": "lessor_birth"
+          },
+          {
+            "op": "present",
+            "field": "lessee_name"
+          },
+          {
+            "op": "present",
+            "field": "lessee_birth"
+          }
+        ]
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "임대인·임차인의 성명과 생년월일이 모두 보여야 해요. 가렸다면 마스킹 확인 화면에서 풀어 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.①",
+        "quote": "임대인, 임차인의 성명 및 생년월일"
+      },
+      "basis": "explicit",
+      "also": [
+        {
+          "clause_id": "notice:3.제출서류.①",
+          "quote": "전대인과 전차인의 성명, 생년월일"
+        }
+      ],
+      "note": "전대차 계약서는 전대인 → lessor, 전차인 → lessee로 추출"
+    },
+    {
+      "id": "lc_terms",
+      "label": "소재지·계약기간·보증금·월세",
+      "channel": "rule",
+      "rule": {
+        "op": "all_of",
+        "rules": [
+          {
+            "op": "present",
+            "field": "address"
+          },
+          {
+            "op": "present",
+            "field": "contract_start"
+          },
+          {
+            "op": "present",
+            "field": "contract_end"
+          },
+          {
+            "op": "present",
+            "field": "deposit"
+          },
+          {
+            "op": "present",
+            "field": "monthly_rent"
+          }
+        ]
+      },
+      "on_fail": "FAIL",
+      "fix_hint": "임차주택 소재지, 계약기간, 보증금, 월세가 적힌 쪽이 빠지지 않았는지 확인해 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.①",
+        "quote": "임차주택 소재지, 임대차 계약기간, 임차보증금, 월세금액"
+      },
+      "basis": "explicit"
+    },
+    {
+      "id": "lc_fixed_date",
+      "label": "확정일자 또는 공인중개사 날인",
+      "channel": "ai",
+      "question": "확정일자 도장(날짜와 번호가 찍힌 동주민센터·등기소 도장) 또는 공인중개사 날인이 있는가? 어느 쪽인지도 답하라.",
+      "on_fail": "FAIL",
+      "fix_hint": "확정일자는 동주민센터나 인터넷등기소에서 받을 수 있어요. 받을 수 없다면 등기부등본 또는 주택 임대차 계약 신고필증을 함께 내야 해요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.①",
+        "quote": "확정일자 또는 공인중개사 날인"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q38",
+          "quote": "확정일자가 날인된 임대차계약서를 제출하는 것이 원칙"
+        },
+        {
+          "clause_id": "faq:Q39",
+          "quote": "공인중개사 날인이 없더라도"
+        }
+      ],
+      "basis": "explicit",
+      "applies_when": {
+        "op": "in",
+        "field": "contract_kind",
+        "values": [
+          "임대차계약서",
+          "전대차계약서"
+        ]
+      },
+      "note": "고시원·게스트하우스 입실확인서는 확정일자 대신 사업자등록증, 기숙사는 기관 날인 입실확인서를 낸다(공고 ① 2)·4)) → 해당 없음(SKIP). contract_kind를 못 읽으면 적용한다"
+    },
+    {
+      "id": "lc_signatures",
+      "label": "임대인·임차인 도장 또는 서명",
+      "channel": "ai",
+      "question": "임대인과 임차인의 도장 또는 서명 날인이 모두 있는가? 기숙사 입실확인서라면 운영기관 직인(날인)이 있는가? (입실확인서·전대차 계약서·실거주 확인서·기숙사 입실확인서는 필수)",
+      "on_fail": "FAIL",
+      "fix_hint": "임대인과 임차인 모두 도장을 찍거나 서명해야 해요. 빠진 쪽의 날인을 받아 다시 내 주세요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.①",
+        "quote": "임대인과 임차인의 성명, 생년월일, 도장 또는 서명 날인"
+      },
+      "also": [
+        {
+          "clause_id": "notice:3.제출서류.①",
+          "quote": "전대인과 전차인의 성명, 생년월일, 도장 또는 서명 날인"
+        },
+        {
+          "clause_id": "notice:3.제출서류.①",
+          "quote": "기숙사의 경우 기관 날인된 입실확인서 제출"
+        },
+        {
+          "clause_id": "faq:Q58",
+          "quote": "모든 서류는 운영기관의 직인 날인이 있어야 합니다"
+        }
+      ],
+      "note": "공고는 입실확인서·전대차 계약서에 날인을 명시. 일반 임대차계약서는 명시 문구가 없어 서명 누락 시 WARN으로 낮추는 것을 팀 검수에서 결정",
+      "basis": "explicit"
+    },
+    {
+      "id": "lc_full_copy",
+      "label": "계약서 전체 쪽",
+      "channel": "ai",
+      "question": "계약서의 모든 쪽이 들어 있는가? (쪽 번호 누락, 특약·서명 쪽 누락, 잘린 쪽이 없는가)",
+      "on_fail": "WARN",
+      "fix_hint": "계약서가 여러 장이면 전체를 하나의 PDF로 합쳐서 내야 해요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.①",
+        "quote": "임대차계약서 전체 사본 1부"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q34",
+          "quote": "임대차 계약서가 여러 장인 경우 전체를 하나의 PDF 파일로"
+        }
+      ],
+      "basis": "explicit"
+    },
+    {
+      "id": "lc_period",
+      "label": "계약기간 (신청일 기준)",
+      "channel": "rule",
+      "rule": {
+        "op": "any_of",
+        "rules": [
+          {
+            "op": "in",
+            "field": "contract_kind",
+            "values": [
+              "입실확인서",
+              "기숙사 입실확인서",
+              "실거주 확인서"
+            ]
+          },
+          {
+            "op": "date_gte",
+            "field": "contract_end",
+            "value": "2026-05-06"
+          }
+        ]
+      },
+      "on_fail": "WARN",
+      "fix_hint": "계약기간이 지났다면 묵시적 연장 문구(“임대차계약과 동일한 조건으로 임대차계약이 묵시적으로 연장되었음을 확인합니다.”)를 특약사항이나 신청서 특이사항에 적어 주세요.",
+      "source": {
+        "clause_id": "faq:Q52",
+        "quote": "묵시적으로 연장되어"
+      },
+      "basis": "explicit",
+      "also": [
+        {
+          "clause_id": "faq:Q59",
+          "quote": "월세 납부일을 기준으로 신청일이 포함되게 계약기간을"
+        }
+      ],
+      "note": "고시원·기숙사처럼 정해진 계약기간 없이 월세로 자동연장하는 경우(FAQ Q59)는 만료로 보지 않는다"
+    },
+    {
+      "id": "lc_payee_in_terms",
+      "label": "월세 받는 사람(임대인과 다를 때)",
+      "channel": "ai",
+      "question": "특약사항에 임대인이 아닌 사람에게 월세를 보낸다는 내용이 있는가? 있다면 그 사람의 성함과 계좌번호가 가림 없이 적혀 있고 임대인 서명·날인이 있는가?",
+      "on_fail": "WARN",
+      "fix_hint": "월세를 임대인이 아닌 사람에게 보낸다면, 특약사항에 받는 사람 성함과 계좌번호를 적고 임대인이 서명·날인해야 해요.",
+      "source": {
+        "clause_id": "notice:3.제출서류.②",
+        "quote": "특약사항에 실제 월세를"
+      },
+      "also": [
+        {
+          "clause_id": "faq:Q43",
+          "quote": "임차료는 매월 자녀 김○○에게 입금한다"
+        }
+      ],
+      "note": "특약에 받는 사람이 없으면 PASS(해당 없음). 서류 간 대조(x_recipient_is_lessor)와 함께 쓴다",
+      "basis": "explicit"
+    }
+  ]
+}
