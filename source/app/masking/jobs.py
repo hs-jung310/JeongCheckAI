@@ -73,9 +73,10 @@ class JobStore:
             expired = [j for j, job in self._jobs.items() if job.expires_at < now]
         for j in expired:
             self.delete(j)
-        # 메모리에 없는 폴더(실패한 업로드 등)도 지운다
+        # 메모리에 없는 폴더(실패한 업로드 등)도 지운다. 처리 중인 작업은 끝나야 등록되므로 TTL이 지난 것만
+        cutoff = now.timestamp() - self.ttl.total_seconds()
         for d in self.root.iterdir() if self.root.exists() else []:
-            if d.is_dir() and d.name not in self._jobs:
+            if d.is_dir() and d.name not in self._jobs and d.stat().st_mtime < cutoff:
                 shutil.rmtree(d, ignore_errors=True)
         return len(expired)
 

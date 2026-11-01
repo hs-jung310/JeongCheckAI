@@ -4,6 +4,8 @@
 """
 
 import json
+import os
+import time
 from pathlib import Path
 
 import pytest
@@ -107,6 +109,21 @@ def test_cross_check(client):
     assert out["overrides"] == [{"doc_type": "rent_transfer", "check_id": "rt_months", "status": "PASS",
                                  "reason": "계약 시작 이후 달의 이체 내역이 모두 있어요 (계약서와 대조)."}]
     assert checks["x_required_docs"] == "FAIL"  # 가족관계증명서·사전동의서가 없다
+
+
+def test_sweep_keeps_folders_in_progress(tmp_path):
+    from app.masking.jobs import JobStore
+
+    jobs = JobStore(tmp_path, ttl_minutes=30)
+    _, working = jobs.new_folder()  # 처리 중: 아직 add 전이라 메모리에 없다
+    verifying = tmp_path / "vf_test"
+    verifying.mkdir()
+    jobs.sweep()
+    assert working.exists() and verifying.exists()
+
+    os.utime(working, (time.time() - 31 * 60, time.time() - 31 * 60))  # TTL이 지난 고아 폴더는 지운다
+    jobs.sweep()
+    assert not working.exists() and verifying.exists()
 
 
 def test_health(client):
