@@ -25,7 +25,8 @@ def require_api_key(authorization: str = Header(default="")) -> None:
     if not key:
         return  # 개발 모드
     token = authorization.removeprefix("Bearer ").strip()
-    if not secrets.compare_digest(token, key):
+    # str은 비ASCII면 TypeError → 바이트로 비교해 500 대신 401을 낸다
+    if not secrets.compare_digest(token.encode(), key.encode()):
         raise ApiError(401, "UNAUTHORIZED", "API 키가 없거나 잘못됐어요.")
 
 
