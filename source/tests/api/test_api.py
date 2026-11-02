@@ -34,6 +34,8 @@ def test_auth_and_error_format(client):
     r = client.get("/v1/checks/rent_transfer")
     assert r.status_code == 401 and r.json()["error"]["code"] == "UNAUTHORIZED"
     assert r.json()["error"]["request_id"] == r.headers["X-Request-Id"]
+    r = client.get("/v1/checks/rent_transfer", headers={"Authorization": "Bearer 키".encode()})
+    assert r.status_code == 401
     r = client.get("/v1/checks/nope", headers=AUTH)
     assert r.status_code == 400 and r.json()["error"]["code"] == "UNKNOWN_DOC_TYPE"
     r = client.get("/v1/checks/lease_contract", headers=AUTH)

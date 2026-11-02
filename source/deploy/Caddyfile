@@ -1,0 +1,14 @@
+# /etc/caddy/Caddyfile — HTTPS 종단. 인증서는 Caddy가 자동 발급·갱신한다 (80·443 필요)
+# 주소는 고정 IP jeongcheck-ip(34.64.55.241)의 sslip.io 이름. IP가 바뀌면 함께 바꾼다
+34-64-55-241.sslip.io {
+	# 공개 쪽에서는 API 문서를 닫는다. SSH 터널(localhost:8000)로는 그대로 볼 수 있다
+	@docs path /docs /docs/* /redoc /redoc/* /openapi.json
+	respond @docs 404
+
+	# 앱 제한 20MB + multipart 오버헤드. 응답 시간 제한은 두지 않아 긴 검증도 끊지 않는다
+	request_body {
+		max_size 21MB
+	}
+
+	reverse_proxy 127.0.0.1:8000
+}

@@ -8,24 +8,25 @@
 | --- | --- |
 | 서버 | GCP `jeongcheck-gpu` (프로젝트 `jungcheckai`, `asia-northeast3-a`, NVIDIA L4 24GB) |
 | 서버 상태 | **평소에는 중지 상태.** 쓸 때 담당자가 켠다 (비용 시간당 약 $1.1) |
-| Base URL (SSH 터널) | `http://localhost:8000` |
-| API 문서 (Swagger) | `{Base URL}/docs` |
-| OpenAPI | `{Base URL}/openapi.json` |
-| 인증 | `Authorization: Bearer <API_KEY>` (`/health`, `/docs`, `/openapi.json` 제외) |
+| Base URL | `https://34-64-55-241.sslip.io` |
+| 고정 IP | `34.64.55.241` (`jeongcheck-ip`, 서버를 꺼도 유지) |
+| API 문서 (Swagger) | SSH 터널에서만: `http://localhost:8000/docs` |
+| OpenAPI | SSH 터널에서만: `http://localhost:8000/openapi.json` |
+| 인증 | `Authorization: Bearer <API_KEY>` (`/health` 제외) |
 
-**공개 URL은 아직 없다.** 서버는 `127.0.0.1:8000`에서만 듣고 방화벽을 열지 않았다. 외부 IP는 서버를 켤 때마다 바뀐다. 개인정보 서류를 다루므로, 공개하려면 고정 IP와 HTTPS를 먼저 붙여야 한다.
+서버 앞에 Caddy를 두어 HTTPS를 처리한다. 앱은 `127.0.0.1:8000`에서만 듣고, 외부에는 443·80만 열려 있다 (80은 HTTPS로 전환). 인증서는 Caddy가 자동으로 발급·갱신한다. 설정은 `source/deploy/Caddyfile`.
 
-GCP 프로젝트 권한이 있는 사람은 아래처럼 터널을 열어 접속한다.
+공개 주소에서는 `/docs`, `/redoc`, `/openapi.json`이 404다. 볼 때는 GCP 프로젝트 권한이 있는 사람이 아래처럼 터널을 연다. 사내망처럼 22번 포트가 막힌 곳에서는 `--tunnel-through-iap`를 붙인다.
 
 ```bash
 gcloud compute instances start jeongcheck-gpu --project=jungcheckai --zone=asia-northeast3-a
-gcloud compute ssh jeongcheck-gpu --project=jungcheckai --zone=asia-northeast3-a -- -N -L 8000:localhost:8000
+gcloud compute ssh jeongcheck-gpu --project=jungcheckai --zone=asia-northeast3-a --tunnel-through-iap -- -N -L 8000:localhost:8000
 # 사용 후 반드시 중지
 gcloud compute instances stop jeongcheck-gpu --project=jungcheckai --zone=asia-northeast3-a
 ```
 
-- 서버를 켜면 API가 자동으로 시작된다. `/health`가 `ok`가 될 때까지 약 20초 걸린다.
-- `API_KEY`는 이 문서에 적지 않는다. 담당자에게 따로 받는다 (서버의 `~/app/source/.env`).
+- 서버를 켜면 Caddy와 API가 자동으로 시작된다. 시작 명령부터 `/health`가 응답할 때까지 약 1분 걸린다 (실측 64초).
+- `API_KEY`는 이 문서에 적지 않는다. 담당자에게 따로 받는다 (서버의 `/home/mungom/app/source/.env`).
 
 ## 2. 기능별 URL
 
@@ -71,7 +72,7 @@ gcloud compute instances stop jeongcheck-gpu --project=jungcheckai --zone=asia-n
 ### 마스킹 시작
 
 ```bash
-curl -X POST http://localhost:8000/v1/masking/jobs \
+curl -X POST https://34-64-55-241.sslip.io/v1/masking/jobs \
   -H "Authorization: Bearer $API_KEY" \
   -F doc_type=lease_contract -F file=@lease.pdf
 ```
@@ -113,7 +114,7 @@ curl -X POST http://localhost:8000/v1/masking/jobs \
 ### 서류 검증
 
 ```bash
-curl -X POST http://localhost:8000/v1/verifications \
+curl -X POST https://34-64-55-241.sslip.io/v1/verifications \
   -H "Authorization: Bearer $API_KEY" \
   -F doc_type=lease_contract -F file=@masked.pdf
 ```
@@ -209,7 +210,7 @@ curl -X POST http://localhost:8000/v1/verifications \
 | 404 | `PAGE_NOT_FOUND` | 없는 쪽 번호 |
 | 409 | `JOB_ALREADY_FINALIZED` | 이미 확정된 작업 |
 | 409 | `JOB_NOT_FINALIZED` | 확정 전 결과 다운로드 |
-| 413 | `FILE_TOO_LARGE` | 20MB 또는 10쪽 초과 |
+| 413 | `FILE_TOO_LARGE` | 20MB 또는 10쪽 초과. 약 21MB를 넘으면 Caddy가 먼저 막아서 이 JSON 형식이 아닌 413이 온다 |
 | 422 | `INVALID_REQUEST` | 요청 본문 형식 오류 |
 | 500 | `INTERNAL_ERROR` | 서버 내부 오류 |
 | 503 | `LLM_UNAVAILABLE` | 검증 모델 연결 불가 |
