@@ -23,6 +23,9 @@ os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp"}
 MIN_TEXT_CHARS = 20  # 페이지 텍스트가 이보다 적으면 스캔본으로 보고 OCR
 OCR_DPI = 300
+# 스캔 PDF 중에는 이미지 1px을 1pt로 넣어 쪽이 큰 것(1444×2012pt 등)이 있다. 300dpi로 그리면 7000×10000px이 되어
+# 메모리가 터진다(쪽마다 회색 이미지를 줄에 붙여 둔다). PaddleOCR도 긴 변 4000px로 줄여 읽으므로 그 이상은 의미가 없다.
+OCR_MAX_SIDE = 4000
 
 
 @lru_cache(maxsize=1)
@@ -60,7 +63,7 @@ def load_document(path: str | Path, normalize: bool = True) -> Document:
             if sum(len(l.text.strip()) for l in lines) >= MIN_TEXT_CHARS:
                 pages.append(Page(i, fpage.rect.width, fpage.rect.height, "pdf", lines))
                 continue
-            zoom = OCR_DPI / 72
+            zoom = min(OCR_DPI / 72, OCR_MAX_SIDE / max(fpage.rect.width, fpage.rect.height))
             pix = fpage.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csRGB)
             img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
             pages.append(Page(i, fpage.rect.width, fpage.rect.height, "ocr", _ocr_lines(img, i, scale=1 / zoom)))
@@ -90,7 +93,7 @@ def _pdf_lines(fpage: pymupdf.Page, page_no: int) -> list[Line]:
 
 def _ocr_lines(img: np.ndarray, page_no: int, scale: float) -> list[Line]:
     res = get_ocr().predict(img)[0]
-    gray = img.mean(axis=2)
+    gray = img.mean(axis=2, dtype=np.float32).astype(np.uint8)  # 줄마다 붙여 두므로 작게 (float64면 쪽당 수백 MB)
     lines = []
     for text, score, box in zip(res["rec_texts"], res["rec_scores"], res["rec_boxes"]):
         if not text.strip():

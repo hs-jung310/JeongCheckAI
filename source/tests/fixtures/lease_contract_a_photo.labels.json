@@ -6,6 +6,19 @@
     {
       "page": 1,
       "bbox": [
+        462.8,
+        549.1,
+        568.3,
+        584.2
+      ],
+      "text": "월드컵로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
         577.6,
         549.1,
         646.6,
@@ -79,7 +92,20 @@
       "text": "이서연",
       "category": "name",
       "role": "lessee",
-      "should_mask": false
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        603.1,
+        1493.5,
+        708.6,
+        1528.6
+      ],
+      "text": "반포대로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
     },
     {
       "page": 1,
@@ -110,12 +136,12 @@
     {
       "page": 1,
       "bbox": [
-        577.0,
+        478.9,
         1587.9,
         678.7,
         1623.1
       ],
-      "text": "1234567",
+      "text": "750315-1234567",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -144,7 +170,20 @@
       "text": "박준호",
       "category": "name",
       "role": "lessor",
-      "should_mask": false
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        603.1,
+        1682.4,
+        708.6,
+        1717.5
+      ],
+      "text": "월드컵로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
     },
     {
       "page": 1,
@@ -175,12 +214,12 @@
     {
       "page": 1,
       "bbox": [
-        577.0,
+        478.9,
         1776.8,
         678.7,
         1811.9
       ],
-      "text": "2345678",
+      "text": "990101-2345678",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -209,7 +248,7 @@
       "text": "이서연",
       "category": "name",
       "role": "lessee",
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,

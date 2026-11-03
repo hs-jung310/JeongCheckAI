@@ -3,7 +3,8 @@
 1. 텍스트·추출 필드로 확정할 수 있으면 그것으로 (설계 원칙 5 — 규칙으로 되는 판정은 코드가 한다)
    rt_recipient_unmasked(가림 여부) · lc_full_copy(쪽 번호) · lc_payee_in_terms(특약 받는 사람 필드)
    · ac_dependent_signature(부양자 칸 비었으면 해당 없음) · fr_seal('직인 생략' 문구) · rt_alt_doc_signed(은행 이체확인증)
-2. 도장·서명·직인은 **픽셀로** 판정한다. 글자 위치로 서명란·직인 자리를 찾고, 그 둘레에서
+2. 도장·서명·직인: 마스킹이 원본에서 찾아 가린 박스의 라벨("임대인 도장", "임차인 서명")이 있으면 그것으로 판정한다
+   (도장 글자·서명 필체도 이름이라 가리기로 함 → 마스킹본에서는 도장을 직접 볼 수 없다). 라벨이 없으면 **픽셀로** 판정한다. 글자 위치로 서명란·직인 자리를 찾고, 그 둘레에서
    - 빨간 인주 비율 (도장·직인·확정일자·중개사 인장)
    - 서명 표시 둘레의 잉크 비율 (표시 글자 자체는 빼고 — 손글씨 서명)
    을 잰다. 확실히 있음 → PASS, 확실히 비어 있음 → on_fail, 그 사이·가림 → UNKNOWN.
@@ -19,6 +20,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from app.common.mask_label import MaskLabel, token_label
 from app.verify import llm_client
 from app.verify.checks import FAIL, PASS, SKIP, UNKNOWN, CheckResult
 from app.verify.document import VerifyDocument, VerifyPage
@@ -89,9 +91,15 @@ def _recipient_unmasked(check: dict, ex: Extraction, doc: VerifyDocument) -> Dec
     if masked or partial:
         return FAIL, "받는 분 성명이나 계좌번호가 가려져 있어요.", None
     if all(any(t.get(k) for k in keys) for t in transfers):
-        shown = ", ".join(sorted({str(t.get("recipient_name") or t.get("recipient_account")) for t in transfers}))
+        # 마스킹이 항목을 적어 가린 값("[가림:이름#40217]")은 '표기돼 있었다'는 뜻 → 원문 대신 그렇게 알린다
+        shown = ", ".join(sorted({_shown(t.get("recipient_name") or t.get("recipient_account")) for t in transfers}))
         return PASS, "", {"quote": f"받는 분 {shown}"}
     return None
+
+
+def _shown(value) -> str:
+    lab = token_label(value)
+    return f"{lab.text.split('#')[0]} 표기됨(개인정보 가림)" if lab else str(value)
 
 
 def _full_copy(check: dict, ex: Extraction, doc: VerifyDocument) -> Decision | None:
@@ -224,12 +232,24 @@ def _cut(p: VerifyPage, region: tuple) -> np.ndarray:
 
 
 def _red(img: np.ndarray) -> int:
+    # 라벨 없는 마스킹본용 대비책이라 V4에서 맞춘 엄격한 기준을 그대로 둔다 (마스킹의 도장 탐지는 바랜 인주까지 잡는
+    # 느슨한 HSV 기준 — 여기서 쓰면 사진 잡음을 인장으로 읽어 lc_no_stamp 사진이 PASS된다)
     r, g, b = img[..., 0], img[..., 1], img[..., 2]
     return int(((r > 120) & (r - g > 50) & (r - b > 40)).sum())
 
 
 def _overlaps_mask(p: VerifyPage, region: tuple) -> bool:
     return any(m[0] < region[2] and region[0] < m[2] and m[1] < region[3] and region[1] < m[3] for m in p.mask_boxes)
+
+
+def _marked(p: VerifyPage, region: tuple, kind: str) -> bool:
+    """region에 걸친 가림 박스에 도장(kind=stamp) 또는 도장·서명(kind=sign) 라벨이 있는가."""
+    want = {"stamp"} if kind == "stamp" else {"stamp", "signature"}
+    for m, labels in zip(p.mask_boxes, p.mask_labels or [[]] * len(p.mask_boxes)):
+        if m[0] < region[2] and region[0] < m[2] and m[1] < region[3] and region[1] < m[3]:
+            if any(l.category in want for l in labels):
+                return True
+    return False
 
 
 def measure(spot: dict, p: VerifyPage, box: tuple) -> tuple[str, float, float | None]:
@@ -256,7 +276,9 @@ def measure(spot: dict, p: VerifyPage, box: tuple) -> tuple[str, float, float | 
         ink = ink_px.sum() / ((box[2] - box[0]) * h * p.scale ** 2)
         present = red >= RED_PRESENT or ink >= INK_PRESENT
         absent = red <= RED_ABSENT and ink <= INK_ABSENT
-    if present:
+    # 라벨 박스는 찾는 범위가 아니라 볼 자리 자체에 걸칠 때만 (넓은 범위는 옆 행 당사자 도장까지 닿는다 — lc_no_stamp 사진)
+    m = 0.25 * h
+    if present or _marked(p, (box[0] - m, box[1] - m, box[2] + m, box[3] + m), spot["kind"]):
         return "present", red, ink
     # 가림은 볼 자리 자체에 걸칠 때만 — 찾는 범위가 넓어 옆 칸 가림(중개사 전화번호 등)까지 닿는다
     m = 0.25 * h
@@ -305,6 +327,71 @@ def from_spots(check: dict, spots: list[Spot]) -> Decision:
             return check["on_fail"], "가리면 안 되는 부분을 가렸어요.", None
         return UNKNOWN, "확인할 부분이 가려져 있어요.", None
     return UNKNOWN, "흐리거나 잘려서 서명·도장을 확실히 확인하기 어려워요.", None
+
+
+# ---------------------------------------------------------------- 2-a. 가림 박스 라벨로 판정
+
+
+@dataclass
+class Mark:
+    page: int
+    label: MaskLabel
+    near: str  # 박스 둘레 글자 (확정일자 도장 구별용)
+
+
+def _marks(doc: VerifyDocument) -> list[Mark]:
+    out = []
+    for p in doc.pages:
+        for box, labels in zip(p.mask_boxes, p.mask_labels or []):
+            h = box[3] - box[1]
+            near = " ".join(ln.text for ln in p.lines if ln.char_boxes and ln.char_boxes[0][1] < box[3] + h
+                            and ln.char_boxes[-1][3] > box[1] - h and ln.char_boxes[0][0] < box[2] + h
+                            and ln.char_boxes[-1][2] > box[0] - h)
+            out += [Mark(p.index, l, near) for l in labels if l.category in ("stamp", "signature")]
+    return out
+
+
+# 체크 → 날인이 있어야 하는 주인들. 주인을 모르는 라벨은 쓰지 않는다 (확정일자 도장·옆 칸 필체를 당사자 날인으로
+# 잘못 세면 미날인 계약서가 PASS된다 — 합성 lc_unsigned에서 실제로 났다)
+LABEL_PARTIES = {
+    "lc_signatures": ["lessor", "lessee"],
+    "ac_signature": ["self"],
+    "ac_dependent_signature": ["dependent"],
+}
+FIXED_DATE_RE = re.compile(r"확\s*정\s*일\s*자|주\s*민\s*센\s*터|행\s*정\s*복\s*지")
+
+
+def from_labels(check: dict, doc: VerifyDocument, ex: Extraction) -> Decision | None:
+    """마스킹 라벨로 PASS를 정할 수 있으면 PASS, 아니면 None (픽셀 판정으로 넘긴다).
+    라벨은 '있음'의 근거로만 쓴다 — 라벨이 없다고 FAIL로 단정하지 않는다 (사용자가 해제했거나 라벨 없는 옛 마스킹본)."""
+    marks = _marks(doc)
+    if not marks:
+        return None
+    cid = check["id"]
+
+    def quote(ms: list[Mark]) -> dict:
+        return {"page": ms[0].page, "quote": " / ".join(f"{m.page}쪽 {m.label.text}(가림 처리)" for m in ms)}
+
+    if cid in LABEL_PARTIES:
+        need = list(LABEL_PARTIES[cid])
+        if cid == "lc_signatures":
+            need += ["lessor"] * len(ex.fields.get("co_lessor_names") or [])
+        used: list[Mark] = []
+        for role in need:
+            have = [m for m in marks if m.label.role == role and all(m is not u for u in used)]  # 같은 라벨이 여럿일 수 있다
+            if not have:
+                return None
+            used.append(have[0])
+        return PASS, "", quote(used)
+    if cid == "lc_fixed_date":
+        ok = [m for m in marks if m.label.category == "stamp" and
+              (m.label.role in ("agent", "issuer") or (m.label.role is None and FIXED_DATE_RE.search(m.near)))]
+        ok += [m for m in marks if m.label.category == "signature" and m.label.role == "agent"]
+        return (PASS, "", quote(ok)) if ok else None
+    if cid == "fr_seal":
+        ok = [m for m in marks if m.label.category == "stamp" and m.label.role in ("issuer", None)]
+        return (PASS, "", quote(ok)) if ok else None
+    return None
 
 
 # ---------------------------------------------------------------- 3. 전체 쪽으로 묻기
@@ -360,6 +447,8 @@ def run(spec: dict, doc: VerifyDocument, ex: Extraction, results: dict[str, Chec
         resolver = RESOLVERS.get(check["id"])
         if resolver and (decided := resolver(check, ex, doc)):
             _set(res, check, *decided, by="text")
+        elif check["id"] in SPOTS and (decided := from_labels(check, doc, ex)):
+            _set(res, check, *decided, by="mask_label")
         elif check["id"] in SPOTS:
             spots = find_spots(check["id"], doc)
             run_.raw.setdefault("spots", []).extend(

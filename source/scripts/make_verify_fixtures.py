@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import make_hard_fixtures as hard  # noqa: E402
 from app.masking.pipeline import mask_document  # noqa: E402
+from app.common.mask_label import MaskLabel  # noqa: E402
 from app.masking.render import render  # noqa: E402
 
 OUT = ROOT / "tests" / "fixtures" / "verify"
@@ -559,7 +560,7 @@ def build(sc: dict, seed: int) -> None:
             for k, b in tags.items():
                 if any(k.startswith(prefix) for prefix in sc["user_mask"]):
                     page = int(k.rsplit("_", 1)[1]) + 1 if k[-1].isdigit() else 1
-                    pages.setdefault(page, []).append(b)
+                    pages.setdefault(page, []).append((b, MaskLabel("user")))  # 사용자 박스는 항목을 모른다
         render(res.masked_path, masked, pages)
         assert boxes, sc["name"]
     else:

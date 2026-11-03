@@ -18,7 +18,7 @@ uv run python scripts/check_ocr.py   # PaddleOCR 한국어 GPU 확인
 ## 서버 실행
 
 ```bash
-cp .env.example .env         # API_KEY, LLM_PROVIDER 등
+cp .env.example .env         # API_KEY, PSEUDONYM_KEY(이름 가명 코드 — 배포 시 필수), LLM_PROVIDER 등
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8000   # 워커 1개 (작업 상태·GPU 모델을 프로세스에 둔다)
 # 문서: http://localhost:8000/docs , 계약: /openapi.json , 상태: /health
 ```
@@ -49,12 +49,13 @@ GPU 없는 서버(OpenAI 사용)는 `OCR_DEVICE=cpu`로 PaddleOCR·NER을 CPU에
 | 경로 | 단계 | 내용 |
 | --- | --- | --- |
 | `app/common/` | 공통 | PDF·이미지 텍스트+좌표 추출 (마스킹·검증이 각각 호출) |
-| `app/masking/` | 1단계 | 패턴·라벨·NER 탐지, 정책 적용, 가림, 재확인, 작업 임시 저장 |
+| `app/masking/` | 1단계 | 패턴·라벨·NER·도장/서명 탐지, 정책 적용, 가림(박스에 항목 라벨), 재확인, 작업 임시 저장 |
+| `app/common/mask_label.py` | 공통 | 가림 박스 라벨 ("이름#40217", "임대인 도장"): 그리기·읽기, 이름 가명 코드 |
 | `app/rag/` | 2단계 | 공고문 수집(조항 청크 → ChromaDB), 조항 인용 조회 |
 | `app/verify/` | 3단계 | 서류 종류 확인, 필드 추출, 규칙 엔진, AI 판정, 가드, 서류 간 대조 |
 | `app/api/v1/` | 3단계 | FastAPI 라우터 |
 | `app/schemas/` | 공통 | Pydantic 모델 (Detection, CheckSpec, VerificationResult …) |
-| `config/` | 1단계 | `masking_policy.yaml` (서류별 가릴 것·남길 것) |
+| `config/` | 1단계 | `masking_policy.yaml` (2026-11 팀 결정: 개인정보는 모두 가림, 주소는 시·구까지만 남김) |
 | `checks/` | 2단계 | 서류별 체크 명세 검수본, `drafts/`는 LLM 초안 |
 | `scripts/` | 전체 | 환경 확인, 마스킹 평가, 공고문 수집, 체크 명세 초안 생성 |
 | `tests/fixtures/` | 전체 | **합성 서류만** (가짜 개인정보) + 정답 라벨 |

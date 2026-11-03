@@ -122,3 +122,37 @@ def test_ops_match_validator():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.OPS == OPS
+
+
+# ---------------------------------------------------------------- 가린 이름 (가명 코드로 대조)
+
+
+def test_masked_names_compare_by_pseudonym_code():
+    from app.common.mask_label import label_for
+
+    lessor = label_for("name", text="박준호").token  # "[가림:이름#…]"
+    rule = {"op": "name_eq", "field": "r", "other": "lease_contract.lessor_name"}
+    assert evaluate(rule, S({"r": lessor}, docs={"lease_contract": {"lessor_name": lessor}})) is True
+    other = label_for("name", text="정다은").token
+    assert evaluate(rule, S({"r": other}, docs={"lease_contract": {"lessor_name": lessor}})) is False
+    # 한쪽만 가렸어도 같은 사람이면 같다 (서버 키로 보이는 이름의 코드를 만든다)
+    assert evaluate(rule, S({"r": "박 준호"}, docs={"lease_contract": {"lessor_name": lessor}})) is True
+    # 코드를 못 읽은 가린 이름은 모름
+    assert evaluate(rule, S({"r": "[가림:이름]"}, docs={"lease_contract": {"lessor_name": lessor}})) is None
+
+
+def test_masked_family_names_and_full_rrn_label():
+    from app.common.mask_label import label_for
+
+    father = label_for("name", text="이정훈").token
+    rule = {"op": "not_in_names", "field": "lease_contract.lessor_name",
+            "others": "family_relation.members[relation in 부,모,배우자].name"}
+    docs = {"lease_contract": {"lessor_name": father},
+            "family_relation": {"members": [{"relation": "부", "name": father}]}}
+    assert evaluate(rule, S(docs=docs)) is False
+    docs["lease_contract"]["lessor_name"] = label_for("name", text="박준호").token
+    assert evaluate(rule, S(docs=docs)) is True
+    # 마스킹이 13자리를 찾아 '[가림:주민번호]'로 가렸으면 전체 기재 PASS, 별표로 일부만 적었으면 FAIL
+    check = next(c for c in specs.load("admin_consent")["checks"] if c["id"] == "ac_rrn_full")
+    assert evaluate_check(check, S({"applicant_rrn": "[가림:주민번호]"})).status == "PASS"
+    assert evaluate_check(check, S({"applicant_rrn": "[가림:주민번호일부]"})).status == "FAIL"

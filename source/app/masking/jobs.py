@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from app.common.mask_label import MaskLabel
 from app.common.types import BBox
 from app.masking.pipeline import MaskResult, _boxes, recheck
 from app.masking.render import padded, previews, render
@@ -94,7 +95,8 @@ def finalize(job: Job, mask_ids: list[str], user_boxes: list[tuple[int, BBox]]) 
     boxes = _boxes(res.document, chosen)
     source = {p.index: p.source for p in res.document.pages}
     for page, bbox in user_boxes:
-        boxes.setdefault(page, []).append(padded(bbox, source.get(page, "pdf")))
+        # 사용자가 그린 박스는 무엇인지 모른다 → "가림" (검증은 '가려져 확인 불가'로 본다)
+        boxes.setdefault(page, []).append((padded(bbox, source.get(page, "pdf")), MaskLabel("user")))
     final = job.folder / f"final{res.masked_path.suffix}"
     render(job.source, final, boxes, res.document.images.get(1))
     job.final_residual = recheck(final, job.doc_type)  # 해제한 패턴이 남았는지 알려만 준다 (사용자 결정)

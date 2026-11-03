@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.verify.normalize import to_date, to_money, to_month, to_name
+from app.verify.normalize import name_key, to_date, to_money, to_month
 
 DOC_TYPES = ("lease_contract", "rent_transfer", "family_relation", "admin_consent")
 Tri = bool | None
@@ -196,33 +196,40 @@ def evaluate(rule: dict, scope: Scope) -> Tri:
     if op == "any_of":
         return _or([evaluate(r, scope) for r in rule["rules"]])
 
+    # 이름 비교는 가명 코드로 (가린 이름 "[가림:이름#40217]"끼리, 가린 이름과 보이는 이름끼리도 비교된다)
     if op == "name_eq":
         a, unk_a = resolve(f, scope)
         b, unk_b = resolve(rule["other"], scope)
         if unk_a or unk_b:
             return None
-        a, b = to_name(a), to_name(b)
+        if _blank(b):
+            return False if not _blank(a) else None
+        a, b = name_key(a), name_key(b)
         if a is None or b is None:
-            return False if b is None and a is not None else None
+            return None  # 코드를 못 읽은 가린 이름
         return a == b
     if op == "name_in":
         a, unk_a = resolve(f, scope)
         others, unk_b = resolve(rule["others"], scope)
         if unk_a or unk_b:
             return None
-        a = to_name(a)
-        if a is None:
+        a = name_key(a)
+        keys = {name_key(o) for o in (others or [])}
+        if a is None or None in keys:
             return None
-        return a in {to_name(o) for o in (others or [])}
+        return a in keys
     if op == "not_in_names":
         a, unk_a = resolve(f, scope)
         others, unk_b = resolve(rule["others"], scope)
         if unk_a or unk_b:
             return None
-        a = to_name(a)
+        a = name_key(a)
+        keys = {name_key(o) for o in (others or [])}
         if a is None:
             return None
-        return a not in {to_name(o) for o in (others or [])}
+        if a in keys:
+            return False
+        return None if None in keys else True
 
     if op == "docs_present":
         return all(dt in scope.docs for dt in rule["doc_types"])

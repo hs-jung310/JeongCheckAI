@@ -23,6 +23,19 @@
     {
       "page": 1,
       "bbox": [
+        166.6,
+        197.66,
+        195.1,
+        210.3
+      ],
+      "text": "봉천로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
         198.44,
         197.66,
         223.26,
@@ -96,7 +109,20 @@
       "text": "최민지",
       "category": "name",
       "role": "lessee",
-      "should_mask": false
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        217.1,
+        537.66,
+        245.6,
+        550.3
+      ],
+      "text": "상도로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
     },
     {
       "page": 1,
@@ -127,12 +153,12 @@
     {
       "page": 1,
       "bbox": [
-        207.71,
+        172.42,
         571.66,
         244.34,
         584.3
       ],
-      "text": "2456789",
+      "text": "680907-2456789",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -161,7 +187,20 @@
       "text": "정다은",
       "category": "name",
       "role": "lessor",
-      "should_mask": false
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        217.1,
+        605.66,
+        245.6,
+        618.3
+      ],
+      "text": "봉천로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
     },
     {
       "page": 1,
@@ -192,12 +231,12 @@
     {
       "page": 1,
       "bbox": [
-        207.71,
+        172.42,
         639.66,
         244.34,
         652.3
       ],
-      "text": "4123456",
+      "text": "000214-4123456",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -226,7 +265,7 @@
       "text": "최민지",
       "category": "name",
       "role": "lessee",
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,

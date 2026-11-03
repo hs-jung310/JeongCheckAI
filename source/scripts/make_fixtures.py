@@ -5,7 +5,8 @@
   - {name}_scan.pdf   페이지를 150dpi 이미지로만 넣은 PDF (스캔본 → OCR 경로)
   - {name}_photo.png  1쪽을 200dpi로 렌더링 + 흐림·잡음 (사진 → OCR 경로)
 
-라벨의 should_mask는 코드가 아니라 마스킹 정책 표(명세서 3.3)를 사람이 읽고 정한 정답이다.
+라벨의 should_mask는 코드가 아니라 마스킹 정책(팀 결정 2026-11: 개인정보는 모두 가림, 주소는 시·구까지만 남김)을
+사람이 읽고 정한 정답이다.
 실행: uv run python scripts/make_fixtures.py
 """
 
@@ -65,15 +66,15 @@ def transfer_pages(p: dict) -> list[PageSpec]:
         fields: list[tuple[str, list[Seg]]] = [
             ("거래일시", [T(f"2026.{month:02d}.25 10:31:07")]),
             ("거래번호", [T(f"2026{month:02d}2510310{month}55")]),
-            ("보내는 분", [P(p["sender"], "name", "sender", False)]),
+            ("보내는 분", [P(p["sender"], "name", "sender", True)]),
             ("출금계좌", [T(f"{p['sender_bank']} "), P(p["sender_account"], "account", "sender", True)]),
             ("연락처", [P(p["sender_phone"], "phone", None, True)]),
-            ("받는 분", [P(p["recipient"], "name", "recipient", False)]),
+            ("받는 분", [P(p["recipient"], "name", "recipient", True)]),
             ("입금은행", [T(p["recipient_bank"])]),
-            ("입금계좌", [P(p["recipient_account"], "account", "recipient", False)]),
+            ("입금계좌", [P(p["recipient_account"], "account", "recipient", True)]),
             ("이체금액", [T(f"{p['rent']:,}원")]),
             ("수수료", [T("0원")]),
-            ("받는 분 통장표시", [P(p["sender"], "name", "sender", False), T(" 월세")]),
+            ("받는 분 통장표시", [P(p["sender"], "name", "sender", True), T(" 월세")]),
             ("발급일", [T("2026.05.02")]),
         ]
         if p["layout"] == "inline":
@@ -98,7 +99,7 @@ TRANSFERS = [
 ]
 
 # ---------------------------------------------------------------- 임대차계약서
-# 정책: 임대인·임차인 성명은 남김. 주민번호 뒷자리·전화·상세주소(번지·동·호·층)·제3자 이름은 가림.
+# 정책: 이름·주민번호(13자리)·전화·계좌는 모두 가림. 주소는 시·구까지만 남기고 도로명·번지·동·호·층은 가림.
 
 
 def lease_pages(p: dict) -> list[PageSpec]:
@@ -106,7 +107,8 @@ def lease_pages(p: dict) -> list[PageSpec]:
     rows: list[Row] = [
         [(L, [T("임대인과 임차인 쌍방은 아래 표시 주택에 관하여 다음 계약 내용과 같이 임대차계약을 체결한다.")])],
         [(L, [T("[부동산의 표시]")])],
-        [(L, [T(f"소재지: 서울특별시 {p['gu']} {p['road']} "), P(p["bunji"], "address_detail", None, True),
+        [(L, [T(f"소재지: 서울특별시 {p['gu']} "), P(p["road"], "address_detail", None, True), T(" "),
+              P(p["bunji"], "address_detail", None, True),
               T(", "), P(p["dongho"], "address_detail", None, True)])],
         [(L, [T("[계약 내용]")])],
         [(L, [T(f"보증금: 금 {p['deposit_kor']}원정 (₩{p['deposit']:,})")])],
@@ -117,20 +119,22 @@ def lease_pages(p: dict) -> list[PageSpec]:
               P(p["lessor_account"], "account", None, True), T(")로 이체한다.")])],
         [(L, [T("2. 관리비는 별도이며, 문의는 관리인 "), P(p["manager"], "name", None, True),
               T("("), P(p["manager_phone"], "phone", None, True), T(")에게 한다.")])],
-        [(L, [T("3. 계약 만료 시 "), P(p["lessee"], "name", "lessee", False), T("은 원상복구 의무를 진다.")])],
+        [(L, [T("3. 계약 만료 시 "), P(p["lessee"], "name", "lessee", True), T("은 원상복구 의무를 진다.")])],
         [(L, [T("계약일: 2026년 01월 10일")])],
-        [(L, [T("임대인")]), (110, [T(f"주소: 서울특별시 {p['lessor_gu']} {p['lessor_road']} "),
+        [(L, [T("임대인")]), (110, [T(f"주소: 서울특별시 {p['lessor_gu']} "),
+                                    P(p["lessor_road"], "address_detail", None, True), T(" "),
                                     P(p["lessor_bunji"], "address_detail", None, True), T(", "),
                                     P(p["lessor_floor"], "address_detail", None, True)])],
-        [(110, [T(f"주민등록번호: {p['lessor_rrn'][:7]}"), P(p["lessor_rrn"][7:], "rrn", None, True)]),
+        [(110, [T("주민등록번호: "), P(p["lessor_rrn"], "rrn", None, True)]),
          (290, [T("전화: "), P(p["lessor_phone"], "phone", None, True)]),
-         (430, [T("성명: "), P(p["lessor"], "name", "lessor", False), T(" (인)")])],
-        [(L, [T("임차인")]), (110, [T(f"주소: 서울특별시 {p['gu']} {p['road']} "),
+         (430, [T("성명: "), P(p["lessor"], "name", "lessor", True), T(" (인)")])],
+        [(L, [T("임차인")]), (110, [T(f"주소: 서울특별시 {p['gu']} "),
+                                    P(p["road"], "address_detail", None, True), T(" "),
                                     P(p["bunji"], "address_detail", None, True), T(", "),
                                     P(p["dongho"], "address_detail", None, True)])],
-        [(110, [T(f"주민등록번호: {p['lessee_rrn'][:7]}"), P(p["lessee_rrn"][7:], "rrn", None, True)]),
+        [(110, [T("주민등록번호: "), P(p["lessee_rrn"], "rrn", None, True)]),
          (290, [T("전화: "), P(p["lessee_phone"], "phone", None, True)]),
-         (430, [T("성명: "), P(p["lessee"], "name", "lessee", False), T(" (인)")])],
+         (430, [T("성명: "), P(p["lessee"], "name", "lessee", True), T(" (인)")])],
         [(L, [T("개업공인중개사")]), (130, [T(f"사무소명칭: {p['agency']}")]),
          (330, [T("대표 "), P(p["agent"], "name", None, True)]),
          (420, [T("전화: "), P(p["agent_phone"], "phone", None, True)])],
@@ -162,25 +166,26 @@ LEASES = [
 ]
 
 # ---------------------------------------------------------------- 가족관계증명서(상세)
-# 정책: 성명·발급일은 남김, 주민번호 뒷자리·등록기준지 번지는 가림.
+# 정책: 성명·출생연월일·주민번호(13자리)·등록기준지 도로명·번지는 가림. 발급일·관계는 남김.
 
 
 def family_pages(p: dict) -> list[PageSpec]:
     cols = [50, 110, 190, 330, 470]
     rows: list[Row] = [
-        [(50, [T("등록기준지: 서울특별시 종로구 세종대로 "), P(p["base_no"], "address_detail", None, True)])],
+        [(50, [T("등록기준지: 서울특별시 종로구 "), P("세종대로", "address_detail", None, True), T(" "),
+               P(p["base_no"], "address_detail", None, True)])],
         [(x, [T(h)]) for x, h in zip(cols, ["구분", "성명", "출생연월일", "주민등록번호", "성별"])],
     ]
     for rel, name, rrn, sex in p["members"]:
         birth = f"{'19' if rrn[7] in '12' else '20'}{rrn[:2]}년 {rrn[2:4]}월 {rrn[4:6]}일"
         rows.append([
-            (cols[0], [T(rel)]), (cols[1], [P(name, "name", None, False)]), (cols[2], [T(birth)]),
-            (cols[3], [T(rrn[:7]), P(rrn[7:], "rrn", None, True)]), (cols[4], [T(sex)]),
+            (cols[0], [T(rel)]), (cols[1], [P(name, "name", None, True)]), (cols[2], [P(birth, "birth", None, True)]),
+            (cols[3], [P(rrn, "rrn", None, True)]), (cols[4], [T(sex)]),
         ])
     rows += [
         [(50, [T("위 가족관계증명서(상세)는 가족관계등록부의 기록사항과 틀림없음을 증명합니다.")])],
         [(50, [T("발급일: 2026년 05월 02일")])],
-        [(50, [T("신청인: "), P(p["members"][0][1], "name", None, False)])],
+        [(50, [T("신청인: "), P(p["members"][0][1], "name", None, True)])],
     ]
     return [PageSpec("가족관계증명서(상세)", rows, size=10.5, gap=34, footer="서울특별시 종로구청장")]
 

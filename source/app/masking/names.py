@@ -5,10 +5,12 @@
 - 역할 전파: 역할 없는 이름이 역할이 확인된 이름과 같으면(조사 붙음, OCR 오타 1자모 허용) 역할을 물려받는다.
 """
 
+import re
+
 from app.common.types import Detection, Line
 
 JOSA = "은는이가을를의에과와도께"
-MIN_REPEAT_LEN = 3  # 2글자 이름은 일반 단어와 겹치기 쉬워 반복 검색하지 않는다
+MIN_REPEAT_LEN = 3  # 2글자 이름은 일반 단어와 겹치기 쉬워, 라벨 근거가 있을 때만 앞뒤가 한글이 아닌 곳에서 찾는다
 
 _CHO = 21 * 28  # 초성 하나당 음절 수 (중성 21 × 종성 28)
 _JUNG = 28
@@ -51,13 +53,16 @@ def same_person(name: str, known: str) -> bool:
 
 
 def find_repeats(lines: list[Line], detections: list[Detection]) -> list[Detection]:
-    names = {d.text: d for d in detections if d.category == "name" and len(d.text) >= MIN_REPEAT_LEN}
+    names = {d.text: d for d in detections if d.category == "name"
+             and (len(d.text) >= MIN_REPEAT_LEN or (len(d.text) == 2 and "label" in d.detector))}
     found = []
+    # 서식은 이름을 띄어 쓰기도 한다 ("서 지우")
+    patterns = {text: re.compile((r"(?<![가-힣])" if len(text) == 2 else "") + r"\s*".join(map(re.escape, text))
+                                 + (r"(?![가-힣])" if len(text) == 2 else "")) for text in names}
     for line in lines:
         for text, src in names.items():
-            start = line.text.find(text)
-            while start != -1:
-                bbox = line.span_bbox(start, start + len(text))
+            for m in patterns[text].finditer(line.text):
+                bbox = line.span_bbox(m.start(), m.end())
                 if bbox is not None:
                     found.append(
                         Detection(
@@ -66,7 +71,24 @@ def find_repeats(lines: list[Line], detections: list[Detection]) -> list[Detecti
                             reason=f"다른 곳에서 찾은 이름 반복 ({src.detector})",
                         )
                     )
-                start = line.text.find(text, start + 1)
+    return found + _handwritten_tails(lines, names)
+
+
+def _handwritten_tails(lines: list[Line], names: dict[str, Detection]) -> list[Detection]:
+    """손글씨로 쓴 이름을 OCR이 성(첫 글자)만 틀리게 읽은 경우 ("서지우" → "K지우"). 짧고 인식 점수가 낮은 줄에서만."""
+    found = []
+    for line in lines:
+        if line.score >= 0.8 or len(line.text.strip()) > 6:
+            continue
+        for text, src in names.items():
+            if len(text) < 3:
+                continue
+            m = re.search(r"(?<![가-힣])\S?" + re.escape(text[1:]) + r"(?![가-힣])", line.text)
+            if m and (bbox := line.span_bbox(m.start(), m.end())) is not None:
+                found.append(Detection(
+                    id="", page=line.page, bbox=bbox, category="name", role=src.role, detector="repeat",
+                    confidence=round(line.score, 3), text=text, reason="손글씨 이름 (성 오인식)",
+                ))
     return found
 
 

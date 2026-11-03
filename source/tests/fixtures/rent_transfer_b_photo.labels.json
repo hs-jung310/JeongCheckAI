@@ -14,7 +14,7 @@
       "text": "최민지",
       "category": "name",
       "role": "sender",
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
@@ -53,7 +53,7 @@
       "text": "정다은",
       "category": "name",
       "role": "recipient",
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
@@ -66,7 +66,7 @@
       "text": "352-910384-55107",
       "category": "account",
       "role": "recipient",
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
@@ -79,7 +79,7 @@
       "text": "최민지",
       "category": "name",
       "role": "sender",
-      "should_mask": false
+      "should_mask": true
     }
   ]
 }

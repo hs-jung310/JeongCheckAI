@@ -6,6 +6,19 @@
     {
       "page": 1,
       "bbox": [
+        199.87,
+        128.57,
+        241.87,
+        142.54
+      ],
+      "text": "세종대로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
         245.56,
         128.57,
         267.22,
@@ -27,17 +40,30 @@
       "text": "최민지",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        369.01,
+        190,
+        196.57,
+        275.15,
+        210.54
+      ],
+      "text": "2000년 02월 14일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        330,
         196.57,
         409.49,
         210.54
       ],
-      "text": "4123456",
+      "text": "000214-4123456",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -53,17 +79,30 @@
       "text": "최동현",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        369.01,
+        190,
+        230.57,
+        275.15,
+        244.54
+      ],
+      "text": "1972년 03월 05일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        330,
         230.57,
         409.49,
         244.54
       ],
-      "text": "1567890",
+      "text": "720305-1567890",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -79,17 +118,30 @@
       "text": "서윤아",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        369.01,
+        190,
+        264.57,
+        275.15,
+        278.54
+      ],
+      "text": "1974년 11월 18일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        330,
         264.57,
         409.49,
         278.54
       ],
-      "text": "2678901",
+      "text": "741118-2678901",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -105,17 +157,30 @@
       "text": "최하준",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        369.01,
+        190,
+        298.57,
+        275.15,
+        312.54
+      ],
+      "text": "2025년 06월 01일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        330,
         298.57,
         409.49,
         312.54
       ],
-      "text": "3123456",
+      "text": "250601-3123456",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -131,7 +196,7 @@
       "text": "최민지",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     }
   ]
 }

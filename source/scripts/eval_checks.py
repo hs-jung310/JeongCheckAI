@@ -6,6 +6,8 @@
   잘못된 FAIL   : 정답에 FAIL이 없는데 FAIL — 불필요한 재발급
   그 밖 불일치  : 예) 정답 FAIL인데 UNKNOWN (안전하지만 덜 유용)
 
+묶음(bundles.json): 서류별 PDF 검증에서 뽑은 필드를 그대로 서류 간 대조에 넣는다 (가린 이름은 가명 코드로 대조).
+
 실행: uv run python scripts/eval_checks.py [시나리오 이름 일부 ...]
 원본: data/outputs/verify_v4/{시나리오}__{입력}.json (raw_ai: 확대 이미지별 답)
 """
@@ -20,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.verify import llm_client, specs  # noqa: E402
+from app.verify.cross_check import cross_check  # noqa: E402
 from app.verify.pipeline import verify_document  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures" / "verify"
@@ -42,6 +45,7 @@ def main() -> None:
     by_check: dict[str, Counter] = defaultdict(Counter)
     by_channel: dict[str, Counter] = defaultdict(Counter)
     problems, errors, times = [], [], []
+    extracted: dict[str, tuple[str, dict, list, list]] = {}  # 시나리오 → (서류 종류, 필드, 모름, 가림) — PDF 입력만
     print(f"모델: {llm_client.PROVIDER}/{llm_client.MODEL}\n")
     for exp_path in sorted(FIXTURES.glob("*/expected.json")):
         exp = json.loads(exp_path.read_text(encoding="utf-8"))
@@ -63,6 +67,8 @@ def main() -> None:
                 json.dumps({**v.to_dict(), "raw_ai": v.raw.get("ai_checks")}, ensure_ascii=False, indent=2, default=str),
                 encoding="utf-8")
             times.append((kind, v.seconds.get("total", 0), v.seconds.get("ai_checks", 0)))
+            if kind == "PDF":
+                extracted[exp["scenario"]] = (exp["doc_type"], v.fields, v.unknown, v.masked)
             if not exp["doc_type_ok"]:
                 ok = v.doc_type_check["status"] == "FAIL"
                 by_channel["서류 종류"]["일치" if ok else "놓친 문제"] += 1
@@ -85,6 +91,30 @@ def main() -> None:
             n_ok = len(expected) - len(marks)
             print(f"{name:26s} {v.seconds.get('total', 0):5.1f}s  {n_ok}/{len(expected)}  종합 {v.overall}"
                   + "".join(f"\n      ✗ {m}" for m in marks))
+
+    bundles = json.loads((FIXTURES / "bundles.json").read_text(encoding="utf-8"))
+    for b in bundles:
+        if not all(d in extracted for d in b["docs"]):
+            continue
+        docs, unknown, masked = {}, set(), set()
+        for d in b["docs"]:
+            doc_type, fields, unk, msk = extracted[d]
+            docs[doc_type] = fields
+            unknown |= {f"{doc_type}.{u}" for u in unk}
+            masked |= {f"{doc_type}.{m}" for m in msk}
+        got = cross_check(docs, unknown, masked)
+        marks = []
+        for cid, allowed in b["checks"].items():
+            status = got[cid].status if cid in got else "(없음)"
+            verdict = judge(allowed, status)
+            by_check[cid][verdict] += 1
+            by_channel["대조"][verdict] += 1
+            if verdict != "일치":
+                marks.append(f"{cid} {status} (정답 {'/'.join(allowed)})")
+                problems.append((verdict, f"묶음 {b['name']}", cid, status, allowed,
+                                 got[cid].reason if cid in got else "", ""))
+        print(f"{'묶음 ' + b['name']:26s} {len(b['checks']) - len(marks)}/{len(b['checks'])}"
+              + "".join(f"\n      ✗ {m}" for m in marks))
 
     print("\n== 체크별")
     for cid, c in sorted(by_check.items()):

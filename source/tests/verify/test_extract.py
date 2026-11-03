@@ -100,3 +100,21 @@ def test_label_with_bullet_and_parenthesis():
     raw = {"applicant_rrn": {"value": "9901012345678", "status": "found"}}
     fields, unknown, _, _ = to_scope_inputs(spec, raw, doc(text))
     assert fields["applicant_rrn"] == "9901012345678" and "applicant_rrn" not in unknown
+
+
+def test_labeled_mask_counts_as_value():
+    from app.common.mask_label import label_for
+
+    name = label_for("name", text="박준호").token
+    text = f"성명: {name}  주민등록번호: [가림:주민번호]\n소재지: 서울특별시 마포구 [가림:주소]\n임차인 [가림]"
+    spec = specs.load("lease_contract")
+    raw = {"lessor_name": {"value": name, "status": "found"},
+           "lessor_birth": {"value": "가림:주민번호", "status": "masked"},  # 표시를 대괄호 없이 옮겨도
+           "address": {"value": "서울특별시 마포구 [가림:주소]", "status": "found"},
+           "lessee_name": {"value": "[가림]", "status": "masked"},  # 무엇인지 모르는 가림
+           "deposit": {"value": "[가림:계좌번호]", "status": "found"}}  # 문서에 없는 표시를 지어냄
+    fields, unknown, masked, _ = to_scope_inputs(spec, raw, doc(text))
+    assert fields["lessor_name"] == name and fields["lessor_birth"] == "[가림:주민번호]"
+    assert fields["address"] == "서울특별시 마포구 [가림:주소]"  # 보이는 시·구는 남는다
+    assert fields["lessee_name"] is None and "lessee_name" in masked
+    assert "deposit" in unknown

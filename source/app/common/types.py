@@ -108,13 +108,14 @@ class Detection:
     id: str
     page: int
     bbox: BBox
-    category: str  # rrn | phone | account | email | address_detail | name
-    role: str | None  # lessor | lessee | sender | recipient | None
-    detector: str  # regex | label | ner | llm | user
+    category: str  # name | rrn | birth | phone | account | email | address_detail | biz_no | stamp | signature
+    role: str | None  # lessor | lessee | agent | issuer | self | dependent | sender | recipient | None
+    detector: str  # regex | label | ner | repeat | seal | user
     confidence: float
     text: str = ""  # 디버그·평가용. API 응답에는 넣지 않는다
     action: str = "mask"  # mask | keep
     reason: str = ""
+    label: Any = None  # 가림 박스에 적을 라벨 (app.common.mask_label.MaskLabel). 파이프라인이 채운다
 
     @property
     def needs_review(self) -> bool:

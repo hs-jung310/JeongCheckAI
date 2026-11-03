@@ -63,28 +63,35 @@ def test_dependent_skip_and_seal_omitted_and_bank_transfer():
     assert RESOLVERS[alt["id"]](alt, ex({"transfers": [{}]}, kind="월차임 납부확인서"), doc("")) is None
 
 
-def test_find_spots_signature_rows():
-    # V4: 8B는 서명·도장 유무를 믿을 만하게 못 봄 → 서명란을 글자 위치로 찾아 픽셀로 판정
-    consent = read(FIXTURES / "ac_no_sign" / "masked.pdf")
-    assert [s.seen for s in find_spots("ac_signature", consent)] == ["absent"]  # 본인 칸만 (부양자 칸·안내문 제외)
-    assert [s.seen for s in find_spots("ac_signature", read(FIXTURES / "ac_ok" / "masked.pdf"))] == ["present"]
-    lease = read(FIXTURES / "lc_co_lessor" / "masked.pdf")
-    assert [s.seen for s in find_spots("lc_signatures", lease)] == ["present"] * 3  # 임대인 2 + 임차인 1
-    payee = read(FIXTURES / "lc_payee" / "masked.pdf")
-    assert len(find_spots("lc_signatures", payee)) == 2  # 특약 확인 "(인)"은 당사자 서명란이 아니다
-    gosiwon = read(FIXTURES / "lc_gosiwon" / "masked.pdf")
-    assert [s.seen for s in find_spots("lc_signatures", gosiwon)] == ["present"] * 2  # 임대인 (인) + 임차인 (서명)
-    unsigned = read(FIXTURES / "lc_lessor_unsigned" / "masked.pdf")
-    assert [s.seen for s in find_spots("lc_signatures", unsigned)] == ["absent", "present"]
+def ai_status(name: str, doc_type: str, cid: str, fields: dict | None = None, inp: str = "masked.pdf"):
+    from app.verify.ai_checks import run
+
+    spec = specs.load(doc_type)
+    spec = {**spec, "checks": [c for c in spec["checks"] if c["id"] == cid]}
+    results = {cid: CheckResult(cid, "", "ai", None)}
+    run(spec, read(FIXTURES / name / inp), ex(fields or {}), results)
+    return results[cid].status, results[cid].decided_by
 
 
-def test_seal_and_fixed_date_spots():
-    assert [s.seen for s in find_spots("fr_seal", read(FIXTURES / "fr_ok" / "masked.pdf"))] == ["present"]
-    assert [s.seen for s in find_spots("fr_seal", read(FIXTURES / "fr_no_seal" / "masked.pdf"))] == ["absent"]
-    ok = find_spots("lc_fixed_date", read(FIXTURES / "lc_ok" / "masked.pdf"))
-    assert [(s.label, s.seen) for s in ok] == [("확정일자 도장", "present"), ("공인중개사 날인 자리", "present")]
-    none = find_spots("lc_fixed_date", read(FIXTURES / "lc_no_stamp" / "masked.pdf"))
-    assert [s.seen for s in none] == ["absent"]
+def test_signatures_from_mask_labels_or_visible_marks():
+    # 도장·서명은 마스킹이 원본에서 찾아 "임대인 서명"처럼 적어 가린다 → 마스킹본에서는 라벨로 PASS.
+    # 날인이 없는 칸은 표시 "(인)"이 그대로 보이므로 픽셀로 FAIL
+    assert ai_status("ac_ok", "admin_consent", "ac_signature") == ("PASS", "mask_label")
+    assert ai_status("ac_no_sign", "admin_consent", "ac_signature") == ("FAIL", "pixel")
+    assert ai_status("lc_ok", "lease_contract", "lc_signatures")[0] == "PASS"
+    assert ai_status("lc_gosiwon", "lease_contract", "lc_signatures")[0] == "PASS"  # 임대인 (인) + 임차인 (서명)
+    co = {"co_lessor_names": ["김미라"]}
+    assert ai_status("lc_co_lessor", "lease_contract", "lc_signatures", co)[0] == "PASS"  # 임대인 2 + 임차인 1
+    # 한 사람이라도 날인이 없으면 FAIL — 확정일자 도장 등 주인 없는 라벨로 빈자리를 채우지 않는다
+    assert ai_status("lc_lessor_unsigned", "lease_contract", "lc_signatures")[0] == "FAIL"
+    assert ai_status("lc_unsigned", "lease_contract", "lc_signatures")[0] == "FAIL"
+
+
+def test_seal_and_fixed_date():
+    assert ai_status("fr_ok", "family_relation", "fr_seal")[0] == "PASS"
+    assert ai_status("fr_no_seal", "family_relation", "fr_seal")[0] == "WARN"
+    assert ai_status("lc_ok", "lease_contract", "lc_fixed_date")[0] == "PASS"
+    assert ai_status("lc_no_stamp", "lease_contract", "lc_fixed_date")[0] == "FAIL"
 
 
 def spots(*seen: str, check_id: str = "lc_signatures") -> list[Spot]:
@@ -119,16 +126,36 @@ def test_overall():
     assert overall([r("WARN"), r("FAIL")]) == "FAIL"
 
 
-def test_signature_rows_must_cover_all_parties():
-    # OCR이 한 사람의 "(인)"을 못 읽어 서명란을 하나만 찾으면, 그 하나가 날인돼 있어도 PASS가 아니다
+def test_label_less_masked_file_is_not_pass():
+    # 라벨 없는 마스킹본(예전 방식): 날인 자리가 검게 가려져 있으면 있는지 모른다 → PASS가 아니라 UNKNOWN
     from app.verify.ai_checks import run
 
     spec = specs.load("lease_contract")
     spec = {**spec, "checks": [c for c in spec["checks"] if c["id"] == "lc_signatures"]}
     lease = read(FIXTURES / "lc_ok" / "masked.pdf")
-    page = lease.pages[0]
-    marks = [ln for ln in page.lines if ln.text.strip() == "(인)"]
-    page.lines = [ln for ln in page.lines if ln not in marks[1:]]
+    for page in lease.pages:
+        page.mask_labels = [[] for _ in page.mask_boxes]
     results = {"lc_signatures": CheckResult("lc_signatures", "", "ai", None)}
     run(spec, lease, ex({"co_lessor_names": []}), results)
     assert results["lc_signatures"].status == "UNKNOWN"
+
+
+def test_stamp_and_signature_labels_decide_presence():
+    from app.common.mask_label import MaskLabel
+    from app.verify.ai_checks import from_labels
+
+    def page(labels):
+        boxes = [(10.0 * i, 0.0, 10.0 * i + 8, 8.0) for i in range(len(labels))]
+        return VerifyPage(1, "", b"", boxes, [[l] for l in labels])
+
+    both = VerifyDocument("x", "pdf", [page([MaskLabel("stamp", "lessor"), MaskLabel("signature", "lessee")])])
+    assert from_labels(check("lease_contract", "lc_signatures"), both, ex({}))[0] == "PASS"
+    # 공동임대인이 있으면 임대인 날인이 둘 있어야 한다 → 하나뿐이면 라벨로는 못 정함(픽셀 판정으로)
+    assert from_labels(check("lease_contract", "lc_signatures"), both, ex({"co_lessor_names": ["김미라"]})) is None
+    only_lessee = VerifyDocument("x", "pdf", [page([MaskLabel("signature", "lessee")])])
+    assert from_labels(check("lease_contract", "lc_signatures"), only_lessee, ex({})) is None
+    agent = VerifyDocument("x", "pdf", [page([MaskLabel("stamp", "agent")])])
+    assert from_labels(check("lease_contract", "lc_fixed_date"), agent, ex({}))[0] == "PASS"
+    # 이름만 가린 서류는 날인 근거가 아니다
+    names = VerifyDocument("x", "pdf", [page([MaskLabel("name", None, "12345")])])
+    assert from_labels(check("lease_contract", "lc_signatures"), names, ex({})) is None

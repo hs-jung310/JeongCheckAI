@@ -71,3 +71,17 @@ def to_name(value) -> str | None:
     text = re.sub(r"\(.*?\)|\s+", "", str(value))
     text = re.sub(r"(님|씨)$", "", text)
     return text or None
+
+
+def name_key(value) -> str | None:
+    """서류 간 이름 대조용 키: 가명 코드. 가린 이름 "[가림:이름#40217]"은 그 코드, 보이는 이름은 같은 키로 코드를 만든다
+    → 한쪽은 가리고 한쪽은 안 가렸어도 같은 사람이면 같다. 코드를 못 읽은 이름("[가림:이름]")·이름이 아닌 가림은 None(모름)."""
+    from app.common.mask_label import pseudonym, token_label
+
+    if value is None or value == "":
+        return None
+    lab = token_label(value)
+    if lab is not None:
+        return lab.code if lab.category == "name" else None
+    name = to_name(value)
+    return pseudonym(name) if name else None

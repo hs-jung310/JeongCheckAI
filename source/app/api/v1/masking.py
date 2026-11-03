@@ -21,7 +21,7 @@ def store(request: Request) -> jobs.JobStore:
 def _det(d: Detection) -> DetectionOut:
     return DetectionOut(id=d.id, page=d.page, bbox=tuple(round(v, 2) for v in d.bbox), category=d.category, role=d.role,
                         detector=d.detector, confidence=round(d.confidence, 3), action=d.action,
-                        needs_review=d.needs_review, reason=d.reason)
+                        label=d.label.text if d.label else "가림", needs_review=d.needs_review, reason=d.reason)
 
 
 def _job_out(job: jobs.Job) -> MaskingJobOut:

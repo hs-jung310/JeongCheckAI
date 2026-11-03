@@ -22,13 +22,27 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.verify import document, extract, llm_client, specs  # noqa: E402
-from app.verify.normalize import to_date, to_money, to_name  # noqa: E402
+from app.common.mask_label import token_label  # noqa: E402
+from app.verify.normalize import name_key, to_date, to_money, to_name  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures" / "verify"
 OUT = ROOT / "data" / "outputs" / "verify"
 
 
 def same(expected, got, t: str, key: str = "") -> bool:
+    # 개인정보는 모두 가리고 박스에 항목을 적는다 ("[가림:주민번호]") → 항목이 적힌 가림은 '값 있음'으로 정답.
+    # 이름은 가명 코드가 원래 이름의 코드와 같아야 정답 (서류 간 대조가 이 코드로 이뤄진다)
+    if t == "list" and any(token_label(x) for x in got or []):
+        return sorted(name_key(x) or "" for x in expected or []) == sorted(name_key(x) or "" for x in got or [])
+    if (lab := token_label(got)) is not None:
+        if lab.category == "user":
+            return False
+        if lab.category == "name":
+            return lab.code is not None and lab.code == name_key(expected)
+        return True
+    if key == "address" and isinstance(got, str) and "[가림" in got:  # 시·구까지 보이고 나머지는 가림
+        e, g = to_name(expected) or "", to_name(got.split("[가림")[0]) or ""
+        return not g or e.startswith(g)
     if key == "address":  # 동·호·번지는 마스킹으로 가려진다 → 보이는 앞부분이 맞으면 정답
         e, g = to_name(expected) or "", to_name(got) or ""
         return len(g) >= 6 and e.startswith(g)

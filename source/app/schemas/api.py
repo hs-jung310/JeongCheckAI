@@ -20,6 +20,7 @@ class DetectionOut(BaseModel):
     detector: str
     confidence: float
     action: Literal["mask", "keep"]
+    label: str = Field(description="가림 박스에 적히는 말 (이름#40217, 주민번호, 임대인 도장, 가림 …). 원문은 아니다")
     needs_review: bool
     reason: str
 
@@ -84,7 +85,7 @@ class CheckOut(BaseModel):
     status_label: str | None
     reason: str
     fix_hint: str
-    decided_by: str = Field(description="rule | applies_when | text | pixel | llm_page")
+    decided_by: str = Field(description="rule | applies_when | text | mask_label | pixel | llm_page")
     evidence: dict[str, Any] | None = None
     citations: list[Citation] | None = None
 

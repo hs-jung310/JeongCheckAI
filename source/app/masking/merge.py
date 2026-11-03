@@ -3,7 +3,10 @@
 from app.common.types import BBox, Detection
 
 # 서로 다른 category가 같은 위치를 가리킬 때 우선순위 (라벨 근거가 있는 쪽이 먼저)
-PRIORITY = ["rrn", "phone", "account", "email", "address_detail", "name"]
+PRIORITY = ["rrn", "rrn_partial", "birth", "phone", "account", "biz_no", "email", "address_detail", "name", "signature", "stamp"]
+# 도장·서명은 글자 탐지와 합치지 않는다: 도장 밑의 이름도 '이름#코드'로 따로 적혀야 검증이 이름을 안다
+# (겹친 박스는 그릴 때 한 사각형으로 합치고 라벨을 함께 적는다 — render.py)
+MARKS = {"stamp", "signature"}
 
 
 def overlap_ratio(a: BBox, b: BBox) -> float:
@@ -24,7 +27,8 @@ def merge(detections: list[Detection]) -> list[Detection]:
     result: list[Detection] = []
     for d in sorted(detections, key=_rank):
         same = next(
-            (r for r in result if r.page == d.page and overlap_ratio(r.bbox, d.bbox) > 0.6),
+            (r for r in result if r.page == d.page and (r.category in MARKS) == (d.category in MARKS)
+             and overlap_ratio(r.bbox, d.bbox) > 0.6),
             None,
         )
         if same is None:

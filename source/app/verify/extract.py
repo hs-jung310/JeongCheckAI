@@ -5,12 +5,17 @@
     원문에 없으면 지어낸 값일 수 있으므로 '모름'으로 바꾼다.
   - 값이 null일 때만 상태를 쓴다: masked → 모름(가림), unreadable → 모름, absent·그 밖 → 없음
   - masked라고 답했어도 서류에 가린 칸이 하나도 없으면 가림이 아니라 모름으로 본다.
+가림 라벨 (팀 결정: 개인정보는 모두 가리고 박스에 항목을 적는다):
+  - "[가림:주민번호]"처럼 항목이 적힌 칸은 '값이 있었다'. LLM은 그 표시를 값으로 옮기고(found), 코드는 표시를
+    "[가림:…]" 한 가지 꼴로 맞춘다. 규칙은 이것을 '있음'으로 계산하고, 이름은 가명 코드로 대조한다(normalize.name_key).
+  - 항목이 없는 "[가림]"(사용자가 그린 박스)만 예전처럼 masked → 모름.
 날짜·금액은 LLM이 준 형식 그대로 받고 비교는 normalize.py가 한다.
 """
 
 import re
 from dataclasses import dataclass, field
 
+from app.common.mask_label import TOKEN_RE, token_label
 from app.verify import llm_client
 from app.verify.document import MASK_TOKEN, VerifyDocument
 from app.verify.normalize import to_date, to_money, to_name
@@ -34,7 +39,11 @@ SYSTEM = (
     "1. 서류에 보이는 값만 적는다. 추측하거나 다른 항목의 값을 옮기지 않는다.\n"
     "2. status: 값을 찾았으면 found. 서류에 그 항목이 아예 없으면 not_in_document.\n"
     f"   텍스트의 {MASK_TOKEN} 또는 이미지의 검은 박스로 가려져 있으면 masked. 흐리거나 잘려서 못 읽으면 unreadable.\n"
-    "3. 생년월일은 주민등록번호 앞 6자리(YYMMDD)에서 읽는다. 뒷자리만 가려졌으면 생년월일은 보이는 것이다.\n"
+    "3. 개인정보는 가려져 있고 가린 칸에 무엇이었는지 적혀 있다: [가림:이름#40217], [가림:주민번호], [가림:생년월일],\n"
+    "   [가림:계좌번호], [가림:주소], [가림:임대인 도장] 등. 이런 칸은 값이 있었다는 뜻이다. 그 항목의 value에\n"
+    "   표시를 그대로 옮겨 적고(예: \"[가림:이름#40217]\", 주소는 \"서울특별시 마포구 [가림:주소]\") status는 found.\n"
+    "   이름# 뒤 숫자는 사람마다 다른 코드이니 정확히 옮긴다. 생년월일 칸이 따로 없으면 [가림:주민번호]를 생년월일 값으로 쓴다.\n"
+    f"   항목 없이 {MASK_TOKEN}만 있으면 무엇인지 알 수 없으므로 masked.\n"
     "4. 날짜는 서류에 적힌 그대로, 금액은 원 단위 숫자로 적는다."
 )
 
@@ -138,6 +147,29 @@ def appears(value, field_type: str, text: str) -> bool:
     return True
 
 
+def canonical_masked(value, tokens: set[str]) -> str | None:
+    """값이 가림 표시면 "[가림:…]" 꼴로 (항목 없는 가림은 "[가림]"). 가림 표시가 아니면 None (보통 값처럼 대조).
+    문서에 없는 표시를 지어냈으면 같은 항목 표시가 문서에 있을 때만 인정한다."""
+    if not isinstance(value, str):
+        return None
+    lab = token_label(value)
+    if lab is None:
+        return None
+    if lab.category == "user":
+        return MASK_TOKEN
+    token = lab.token
+    if TOKEN_RE.search(value) and TOKEN_RE.sub("", value).strip(" ,"):
+        # 보이는 부분이 함께 있는 값("서울특별시 마포구 [가림:주소]")은 그대로 — 시·구는 검증에 쓸 수 있다
+        return value if all(m.group(0) in tokens for m in TOKEN_RE.finditer(value)) else None
+    if token in tokens:
+        return token
+    # 이름 코드를 LLM이 잘못 옮기면 검사 숫자에서 걸려 코드가 빠진다 → 코드 없는 이름 (대조는 '모름')
+    if lab.category == "name" and lab.code is None:
+        return "[가림:이름]" if any(t.startswith("[가림:이름") for t in tokens) else None
+    same = [t for t in tokens if (tl := token_label(t)) and tl.category == lab.category]
+    return token if same else None
+
+
 def label_rows(doc: VerifyDocument, labels: list[str]) -> list[str]:
     """라벨이 칸 머리로 쓰인 줄. "받는 분 통장표시"처럼 라벨 뒤에 다른 단어가 붙은 줄은 제외한다.
     라벨 앞: 줄 처음(앞에 *·※·- 기호 허용) 또는 넓은 칸 간격
@@ -157,9 +189,10 @@ def to_scope_inputs(spec: dict, raw: dict, doc: VerifyDocument) -> tuple[dict, s
       - 위치 대조(필드에 labels가 있을 때): 값이 그 라벨 줄에 있어야 한다. 라벨 줄이 [가림]이면 가림.
         V3에서 받는 분이 가려진 이체확인증의 받는 분을 "받는 분 통장표시: 이서연 월세" 줄에서 가져온 환각을 막는다
     """
-    text = doc.text.replace(MASK_TOKEN, "")
+    text = TOKEN_RE.sub("", doc.text)
     check_text = doc.kind == "pdf"  # OCR 텍스트는 오인식이 있어 값 대조는 하지 않는다
-    has_masks = MASK_TOKEN in doc.text
+    has_masks = bool(TOKEN_RE.search(doc.text))
+    tokens = {m.group(0) for m in TOKEN_RE.finditer(doc.text)}
     fields, unknown, masked, notes = {}, set(), set(), []
 
     def null_status(path: str, status: str) -> None:
@@ -170,9 +203,16 @@ def to_scope_inputs(spec: dict, raw: dict, doc: VerifyDocument) -> tuple[dict, s
             unknown.add(path)
 
     def accept(path: str, value, t: str, labels: list[str] | None = None):
+        if (masked_value := canonical_masked(value, tokens)) is not None:
+            if masked_value == MASK_TOKEN:  # 무엇인지 모르는 가림 → 모름(가림)
+                null_status(path, "masked")
+                return None
+            return masked_value  # 항목이 적힌 가림 = 값 있음
+        if t == "list" and isinstance(value, list):
+            return [v for v in (accept(path, v, "string") for v in value) if v is not None] or None
         if labels and (rows := label_rows(doc, labels)):
-            if not any(appears(value, t, r.replace(MASK_TOKEN, "")) for r in rows):
-                if any(MASK_TOKEN in r for r in rows):
+            if not any(appears(value, t, TOKEN_RE.sub("", r)) for r in rows):
+                if any(TOKEN_RE.search(r) for r in rows):
                     notes.append(f"{path}={value!r} 라벨 줄이 가려짐 → 가림")
                     null_status(path, "masked")
                     return None

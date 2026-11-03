@@ -6,6 +6,19 @@
     {
       "page": 1,
       "bbox": [
+        555.2,
+        357.1,
+        671.9,
+        395.9
+      ],
+      "text": "세종대로",
+      "category": "address_detail",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
         682.1,
         357.1,
         730.3,
@@ -27,17 +40,30 @@
       "text": "이서연",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        1025.0,
+        527.8,
+        546.0,
+        764.3,
+        584.8
+      ],
+      "text": "1999년 01월 01일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        916.7,
         546.0,
         1137.5,
         584.8
       ],
-      "text": "2345678",
+      "text": "990101-2345678",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -53,17 +79,30 @@
       "text": "이정훈",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        1025.0,
+        527.8,
+        640.5,
+        764.3,
+        679.3
+      ],
+      "text": "1968년 05월 12일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        916.7,
         640.5,
         1137.5,
         679.3
       ],
-      "text": "1234567",
+      "text": "680512-1234567",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -79,17 +118,30 @@
       "text": "김미경",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     },
     {
       "page": 1,
       "bbox": [
-        1025.0,
+        527.8,
+        734.9,
+        764.3,
+        773.7
+      ],
+      "text": "1970년 08월 20일",
+      "category": "birth",
+      "role": null,
+      "should_mask": true
+    },
+    {
+      "page": 1,
+      "bbox": [
+        916.7,
         734.9,
         1137.5,
         773.7
       ],
-      "text": "2345678",
+      "text": "700820-2345678",
       "category": "rrn",
       "role": null,
       "should_mask": true
@@ -105,7 +157,7 @@
       "text": "이서연",
       "category": "name",
       "role": null,
-      "should_mask": false
+      "should_mask": true
     }
   ]
 }
