@@ -1,8 +1,10 @@
-"""시연 영상용 데모 모드: 시연 파일이면 미리 만든 결과를 3초 기다렸다가 돌려준다.
+"""시연 영상용 데모 모드: 미리 만든 결과를 3초 기다렸다가 돌려준다.
 
-실제 처리(마스킹 + LLM 검증)는 수십 초가 걸려 영상에 맞지 않는다. 그래서 DEMO_MODE=true일 때,
-업로드 파일 이름이 "더미_가족관계증명서_상세"로 시작하면 demo/family_relation/의 결과를 쓴다.
-다른 파일은 데모 모드에서도 평소처럼 처리한다.
+실제 처리(마스킹 + LLM 검증)는 수십 초가 걸려 영상에 맞지 않는다. 그래서 DEMO_MODE=true일 때
+가족관계증명서 요청은 파일과 상관없이 demo/family_relation/의 결과를 쓴다.
+웹 앱은 마스킹을 자체로 하고 검증 파일 이름도 'masked.png'로 바꿔 보내 파일로는 알아볼 수 없다.
+→ 녹화 중에만 켜고, 끝나면 반드시 끈다 (켜져 있으면 실제 사용자 가족관계증명서도 같은 결과를 받는다).
+다른 서류는 평소처럼 처리한다.
 
 demo/family_relation/ (feat/mask-all-labeled 이후 마스킹 수정본 'ver3'로 만든 결과):
   masking.json       쪽 정보·탐지 목록 (이 서버 응답 스키마에 맞춰 label 필드는 뺐다)
@@ -16,7 +18,6 @@ import json
 import logging
 import os
 import shutil
-import unicodedata
 from pathlib import Path
 
 from app.common.types import Detection, Document, Page
@@ -25,7 +26,6 @@ from app.masking.pipeline import MaskResult
 log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1] / "demo"
-FILE_PREFIX = {"family_relation": "더미_가족관계증명서_상세"}
 
 
 def enabled() -> bool:
@@ -37,14 +37,11 @@ def delay_s() -> float:
 
 
 def matches(doc_type: str, filename: str | None) -> bool:
-    """업로드 파일 이름이 시연 파일 이름으로 시작하는가. macOS는 한글 파일 이름을 자모로 풀어 보내므로(NFD) 모아서 본다."""
-    prefix = FILE_PREFIX.get(doc_type)
-    if not (enabled() and prefix):
+    """데모 모드이고 미리 만든 결과가 있는 서류면 True. 받은 파일 이름은 확인용으로 로그에 남긴다."""
+    if not (enabled() and (ROOT / doc_type).is_dir()):
         return False
-    name = unicodedata.normalize("NFC", Path(filename or "").name)
-    hit = name.startswith(prefix)
-    log.warning("DEMO_MODE: %s 업로드 파일 이름 '%s' → %s", doc_type, name, "미리 만든 결과" if hit else "평소 처리")
-    return hit
+    log.warning("DEMO_MODE: %s 요청(파일 이름 '%s')에 미리 만든 결과를 보낸다", doc_type, filename)
+    return True
 
 
 async def wait() -> None:
