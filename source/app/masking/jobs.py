@@ -28,6 +28,7 @@ class Job:
     expires_at: datetime
     finalized_path: Path | None = None
     final_residual: list = field(default_factory=list)
+    demo: bool = False  # 시연 파일 (app/demo.py) — 확정 시 미리 만든 확정본을 쓴다
 
 
 class JobStore:
@@ -96,8 +97,13 @@ def finalize(job: Job, mask_ids: list[str], user_boxes: list[tuple[int, BBox]]) 
     for page, bbox in user_boxes:
         boxes.setdefault(page, []).append(padded(bbox, source.get(page, "pdf")))
     final = job.folder / f"final{res.masked_path.suffix}"
-    render(job.source, final, boxes, res.document.images.get(1))
-    job.final_residual = recheck(final, job.doc_type)  # 해제한 패턴이 남았는지 알려만 준다 (사용자 결정)
+    if job.demo:
+        from app import demo
+
+        demo.finalized(job.doc_type, final)
+    else:
+        render(job.source, final, boxes, res.document.images.get(1))
+        job.final_residual = recheck(final, job.doc_type)  # 해제한 패턴이 남았는지 알려만 준다 (사용자 결정)
     # 원본·자동 마스킹본·미리보기 즉시 삭제 → 확정본만 남긴다
     for f in job.folder.iterdir():
         if f != final:

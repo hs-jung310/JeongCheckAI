@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 
+from app import demo
 from app.api.deps import check_doc_type, require_api_key, run_heavy, save_upload
 from app.api.errors import ApiError
 from app.common.types import Detection
@@ -52,11 +53,17 @@ async def create_job(request: Request, file: UploadFile = File(...), doc_type: s
     job_id, folder = s.new_folder()
     try:
         src = await save_upload(file, folder, "original")
-        result = await run_heavy(mask_document, src, doc_type, folder / "work")
+        if is_demo := demo.matches(doc_type, src, "original"):
+            await demo.wait()
+            result = demo.mask_result(doc_type, src, folder / "work")
+        else:
+            result = await run_heavy(mask_document, src, doc_type, folder / "work")
     except Exception:
         s.delete(job_id)
         raise
-    return _job_out(s.add(job_id, folder, src, result))
+    job = s.add(job_id, folder, src, result)
+    job.demo = is_demo
+    return _job_out(job)
 
 
 @router.get("/jobs/{job_id}", response_model=MaskingJobOut)

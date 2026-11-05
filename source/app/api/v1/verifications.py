@@ -8,6 +8,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 
+from app import demo
 from app.api.deps import check_doc_type, require_api_key, run_heavy, save_upload
 from app.api.errors import ApiError
 from app.verify import llm_client, specs
@@ -33,6 +34,9 @@ async def verify(request: Request, file: UploadFile = File(..., description="확
     folder = request.app.state.jobs.root / vid
     try:
         path = await save_upload(file, folder, "masked")
+        if demo.matches(doc_type, path, "masked"):
+            await demo.wait()
+            return VerificationOut(verification_id=vid, **demo.verification(doc_type))
         try:
             v = await run_heavy(verify_document, path, doc_type)
         except llm_client.LLMError:

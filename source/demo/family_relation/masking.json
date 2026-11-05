@@ -1,0 +1,291 @@
+{
+  "pages": [
+    {
+      "page": 1,
+      "width": 595.280029296875,
+      "height": 841.8900146484375,
+      "source": "pdf"
+    }
+  ],
+  "detections": [
+    {
+      "id": "d_0001",
+      "page": 1,
+      "bbox": [
+        308.13,
+        134.85,
+        355.54,
+        149.15
+      ],
+      "category": "address_detail",
+      "role": null,
+      "detector": "regex",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: address_detail"
+    },
+    {
+      "id": "d_0002",
+      "page": 1,
+      "bbox": [
+        136.46,
+        206.67,
+        168.47,
+        220.97
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "label+ner+repeat+hanja",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 라벨 '성 명'"
+    },
+    {
+      "id": "d_0003",
+      "page": 1,
+      "bbox": [
+        171.99,
+        206.67,
+        204.99,
+        220.97
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "hanja",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 괄호 속 한자 이름"
+    },
+    {
+      "id": "d_0004",
+      "page": 1,
+      "bbox": [
+        261.33,
+        207.38,
+        340.43,
+        220.38
+      ],
+      "category": "birth",
+      "role": null,
+      "detector": "label",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: birth · 라벨 '출생연월일'"
+    },
+    {
+      "id": "d_0005",
+      "page": 1,
+      "bbox": [
+        368.08,
+        207.38,
+        445.08,
+        220.38
+      ],
+      "category": "rrn_partial",
+      "role": null,
+      "detector": "regex",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: rrn_partial"
+    },
+    {
+      "id": "d_0006",
+      "page": 1,
+      "bbox": [
+        136.46,
+        320.79,
+        168.47,
+        335.09
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "label+ner+repeat+hanja",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 라벨 '성 명'"
+    },
+    {
+      "id": "d_0007",
+      "page": 1,
+      "bbox": [
+        171.99,
+        320.79,
+        204.99,
+        335.09
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "hanja",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 괄호 속 한자 이름"
+    },
+    {
+      "id": "d_0008",
+      "page": 1,
+      "bbox": [
+        261.33,
+        321.5,
+        340.43,
+        334.5
+      ],
+      "category": "birth",
+      "role": null,
+      "detector": "label",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: birth · 라벨 '출생연월일'"
+    },
+    {
+      "id": "d_0009",
+      "page": 1,
+      "bbox": [
+        368.08,
+        321.5,
+        445.08,
+        334.5
+      ],
+      "category": "rrn_partial",
+      "role": null,
+      "detector": "regex",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: rrn_partial"
+    },
+    {
+      "id": "d_0010",
+      "page": 1,
+      "bbox": [
+        136.46,
+        349.65,
+        168.47,
+        363.95
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "hanja+repeat+ner",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 괄호 속 한자 이름"
+    },
+    {
+      "id": "d_0011",
+      "page": 1,
+      "bbox": [
+        171.99,
+        349.65,
+        204.99,
+        363.95
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "hanja",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 괄호 속 한자 이름"
+    },
+    {
+      "id": "d_0012",
+      "page": 1,
+      "bbox": [
+        261.33,
+        350.36,
+        340.43,
+        363.36
+      ],
+      "category": "birth",
+      "role": null,
+      "detector": "label",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: birth · 표 머리글 '출생연월일'"
+    },
+    {
+      "id": "d_0013",
+      "page": 1,
+      "bbox": [
+        368.08,
+        350.36,
+        445.08,
+        363.36
+      ],
+      "category": "rrn_partial",
+      "role": null,
+      "detector": "regex",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: rrn_partial"
+    },
+    {
+      "id": "d_0014",
+      "page": 1,
+      "bbox": [
+        467.52,
+        429.6,
+        519.84,
+        481.92
+      ],
+      "category": "stamp",
+      "role": "issuer",
+      "detector": "seal",
+      "confidence": 0.95,
+      "action": "mask",
+      "reason": "공통: stamp · 붉은 인주 2.4 (도장 모양)"
+    },
+    {
+      "id": "d_0015",
+      "page": 1,
+      "bbox": [
+        400.48,
+        445.98,
+        438.31,
+        462.88
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "repeat+ner",
+      "confidence": 0.545,
+      "action": "mask",
+      "reason": "공통: name · 다른 곳에서 찾은 이름 반복 (ner)"
+    },
+    {
+      "id": "d_0016",
+      "page": 1,
+      "bbox": [
+        468.22,
+        575.21,
+        497.32,
+        588.21
+      ],
+      "category": "name",
+      "role": null,
+      "detector": "label+ner+repeat",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: name · 라벨 '신청인'"
+    },
+    {
+      "id": "d_0017",
+      "page": 1,
+      "bbox": [
+        105.91,
+        758.43,
+        205.18,
+        770.78
+      ],
+      "category": "doc_no",
+      "role": null,
+      "detector": "regex+label",
+      "confidence": 1.0,
+      "action": "mask",
+      "reason": "공통: doc_no"
+    }
+  ],
+  "recheck_passed": true,
+  "timing_ms": {
+    "extract": 3,
+    "detect": 14382,
+    "render": 542,
+    "recheck": 122
+  }
+}

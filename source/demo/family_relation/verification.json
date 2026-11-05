@@ -1,0 +1,79 @@
+{
+  "doc_type": "family_relation",
+  "spec_version": "2026-1440.draft2",
+  "doc_type_check": {
+    "status": "PASS",
+    "detected_type": "가족관계증명서 (상세)",
+    "reason": "서류 제목이 '가족관계증명서(상세)'로 명시되어 있으며, 본인과 부모의 정보가 포함된 상세 증명서 형태입니다."
+  },
+  "overall": "PASS",
+  "overall_label": "확인됐어요",
+  "checks": [
+    {
+      "id": "fr_detail",
+      "label": "상세증명서",
+      "channel": "rule",
+      "status": "PASS",
+      "status_label": "확인됐어요",
+      "reason": "",
+      "fix_hint": "",
+      "decided_by": "rule",
+      "evidence": null,
+      "citations": null
+    },
+    {
+      "id": "fr_issue_date",
+      "label": "공고일(2026.4.30.) 이후 발급",
+      "channel": "rule",
+      "status": "PASS",
+      "status_label": "확인됐어요",
+      "reason": "",
+      "fix_hint": "",
+      "decided_by": "rule",
+      "evidence": null,
+      "citations": null
+    },
+    {
+      "id": "fr_seal",
+      "label": "발급기관 직인",
+      "channel": "ai",
+      "status": "PASS",
+      "status_label": "확인됐어요",
+      "reason": "",
+      "fix_hint": "",
+      "decided_by": "mask_label",
+      "evidence": {
+        "page": 1,
+        "quote": "1쪽 기관 도장(가림 처리)"
+      },
+      "citations": null
+    }
+  ],
+  "fields": {
+    "cert_type": "상세",
+    "issue_date": "2026년 05월 02일",
+    "applicant_name": "[가림:이름#29218]",
+    "members": [
+      {
+        "relation": "본인",
+        "name": "[가림:이름#29218]"
+      },
+      {
+        "relation": "부",
+        "name": "[가림:이름#45599]"
+      },
+      {
+        "relation": "모",
+        "name": "[가림:이름#26983]"
+      }
+    ]
+  },
+  "unknown": [],
+  "masked": [],
+  "timing_s": {
+    "parse": 13.1,
+    "extract": 9.7,
+    "ai_checks": 0.0,
+    "total": 22.8
+  }
+}
