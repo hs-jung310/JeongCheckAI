@@ -42,8 +42,8 @@ uv run uvicorn app.main:app --host 0.0.0.0 --port 8000   # 워커 1개 (작업 �
 | 필요 | Ollama + GPU 16GB, RAM 32GB 권장 | `OPENAI_API_KEY` (마스킹본 쪽 이미지·텍스트만 전송) |
 | 공고 인용 DB | 그대로 | 그대로 (조항 id 조회라 임베딩 제공자와 무관) |
 
-**시연 영상용 데모 모드** — `.env`에 `DEMO_MODE=true`를 두고 서버를 다시 띄운다. 시연용 가족관계증명서와
-바이트까지 같은 파일만 미리 만든 마스킹·검증 결과(`demo/family_relation/`)를 `DEMO_DELAY_S`초(기본 3) 뒤 보낸다.
+**시연 영상용 데모 모드** — `.env`에 `DEMO_MODE=true`를 두고 서버를 다시 띄운다. 파일 이름이
+`더미_가족관계증명서_상세`로 시작하는 가족관계증명서 업로드만 미리 만든 마스킹·검증 결과(`demo/family_relation/`)를 `DEMO_DELAY_S`초(기본 3) 뒤 보낸다.
 다른 파일은 평소처럼 처리한다. 녹화가 끝나면 끈다 (`app/demo.py`).
 
 GPU 없는 서버(OpenAI 사용)는 `OCR_DEVICE=cpu`로 PaddleOCR·NER을 CPU에서 돌린다 (사진 OCR이 느려짐 — 배포 전 측정 필요).

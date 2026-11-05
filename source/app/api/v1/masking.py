@@ -53,7 +53,7 @@ async def create_job(request: Request, file: UploadFile = File(...), doc_type: s
     job_id, folder = s.new_folder()
     try:
         src = await save_upload(file, folder, "original")
-        if is_demo := demo.matches(doc_type, src, "original"):
+        if is_demo := demo.matches(doc_type, file.filename):
             await demo.wait()
             result = demo.mask_result(doc_type, src, folder / "work")
         else:

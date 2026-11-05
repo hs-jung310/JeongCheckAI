@@ -1,28 +1,23 @@
-"""시연 영상용 데모 모드: 시연 파일이면 미리 만든 결과를 잠깐 기다렸다가 바로 돌려준다.
+"""시연 영상용 데모 모드: 시연 파일이면 미리 만든 결과를 3초 기다렸다가 돌려준다.
 
-실제 처리(마스킹 + LLM 검증)는 수십 초가 걸려 영상에 맞지 않는다. 그래서 DEMO_MODE=true일 때만,
-업로드한 파일이 시연 파일과 바이트까지 같으면(SHA-256) demo/{doc_type}/의 결과를 쓴다.
-다른 파일은 데모 모드에서도 평소처럼 처리한다 → 녹화 뒤 끄는 것을 잊어도 실제 사용자 결과는 바뀌지 않는다.
+실제 처리(마스킹 + LLM 검증)는 수십 초가 걸려 영상에 맞지 않는다. 그래서 DEMO_MODE=true일 때,
+업로드 파일 이름이 "더미_가족관계증명서_상세"로 시작하면 demo/family_relation/의 결과를 쓴다.
+다른 파일은 데모 모드에서도 평소처럼 처리한다.
 
 demo/family_relation/ (feat/mask-all-labeled 이후 마스킹 수정본 'ver3'로 만든 결과):
-  hashes.json        original: 시연 원본 PDF의 해시 (원본은 저장소에 두지 않는다), masked: masked.pdf의 해시
   masking.json       쪽 정보·탐지 목록 (이 서버 응답 스키마에 맞춰 label 필드는 뺐다)
   preview_p1.png     자동 마스킹 미리보기
-  masked.pdf         확정 마스킹본 (앱 서버가 이 파일을 받아 그대로 검증에 올린다)
+  masked.pdf         확정 마스킹본
   verification.json  검증 응답 (verification_id만 빼 두고 요청마다 새로 만든다)
 """
 
 import asyncio
-import hashlib
 import json
 import logging
 import os
-import re
 import shutil
-from functools import lru_cache
+import unicodedata
 from pathlib import Path
-
-import pymupdf
 
 from app.common.types import Detection, Document, Page
 from app.masking.pipeline import MaskResult
@@ -30,6 +25,7 @@ from app.masking.pipeline import MaskResult
 log = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[1] / "demo"
+FILE_PREFIX = {"family_relation": "더미_가족관계증명서_상세"}
 
 
 def enabled() -> bool:
@@ -40,48 +36,15 @@ def delay_s() -> float:
     return float(os.environ.get("DEMO_DELAY_S", "3"))
 
 
-@lru_cache(maxsize=None)
-def _hashes(doc_type: str) -> dict[str, str]:
-    path = ROOT / doc_type / "hashes.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-
-
-def matches(doc_type: str, path: Path, kind: str) -> bool:
-    """kind: original(마스킹 업로드) | masked(검증 업로드)."""
-    if not enabled():
+def matches(doc_type: str, filename: str | None) -> bool:
+    """업로드 파일 이름이 시연 파일 이름으로 시작하는가. macOS는 한글 파일 이름을 자모로 풀어 보내므로(NFD) 모아서 본다."""
+    prefix = FILE_PREFIX.get(doc_type)
+    if not (enabled() and prefix):
         return False
-    expected = _hashes(doc_type).get(kind)
-    hit = bool(expected) and hashlib.sha256(path.read_bytes()).hexdigest() == expected
-    if hit:
-        log.warning("DEMO_MODE: %s %s 업로드가 시연 파일과 같아 미리 만든 결과를 보낸다", doc_type, kind)
+    name = unicodedata.normalize("NFC", Path(filename or "").name)
+    hit = name.startswith(prefix)
+    log.warning("DEMO_MODE: %s 업로드 파일 이름 '%s' → %s", doc_type, name, "미리 만든 결과" if hit else "평소 처리")
     return hit
-
-
-# 시연 서류에만 있는 문구 (가족관계증명서 더미 아래 "※ 이 증명서는 시연용 가상 서류로, …")
-MARKER = re.compile(r"시\s*연\s*용\s*가\s*상\s*서\s*류")
-
-
-def matches_upload(doc_type: str, path: Path) -> bool:
-    """검증 업로드: 앱 서버가 마스킹 API를 거치지 않고 자체 마스킹본이나 원본을 바로 올리기도 한다
-    → 확정본·원본 해시, 또는 PDF 텍스트 층의 시연 문구로 알아본다. 아니면 무엇이 왔는지 로그에 남긴다."""
-    if not enabled() or not _hashes(doc_type):
-        return False
-    if matches(doc_type, path, "masked") or matches(doc_type, path, "original"):
-        return True
-    data = path.read_bytes()
-    text = ""
-    if path.suffix.lower() == ".pdf":
-        try:
-            with pymupdf.open(path) as pdf:
-                text = "".join(page.get_text() for page in pdf)
-        except Exception:
-            pass
-    if MARKER.search(text):
-        log.warning("DEMO_MODE: %s 검증 업로드에 시연 문구가 있어 미리 만든 결과를 보낸다 (%s)", doc_type, path.name)
-        return True
-    log.warning("DEMO_MODE: %s 검증 업로드가 시연 파일이 아니라 평소 처리 — %s %dB sha256=%s 텍스트 %d자",
-                doc_type, path.suffix, len(data), hashlib.sha256(data).hexdigest(), len(text))
-    return False
 
 
 async def wait() -> None:
