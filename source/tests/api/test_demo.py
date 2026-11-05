@@ -91,12 +91,3 @@ def test_demo_verification_by_marker_text(tmp_path, monkeypatch):
         pdf.save(marked)
     assert demo.matches_upload("family_relation", marked)
     assert not demo.matches_upload("lease_contract", marked)  # 시연 자료가 없는 서류
-
-
-def test_demo_verification_by_marker_in_image(tmp_path, monkeypatch):
-    # 웹 앱은 화면에서 가린 PNG를 보낸다 → OCR로 시연 문구를 찾는다
-    monkeypatch.setenv("DEMO_MODE", "true")
-    png = tmp_path / "masked.png"
-    with pymupdf.open(DEMO / "masked.pdf") as pdf:
-        pdf[0].get_pixmap(dpi=72).save(png)
-    assert demo.matches_upload("family_relation", png)

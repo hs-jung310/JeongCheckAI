@@ -4,7 +4,6 @@
 """
 
 import shutil
-import time
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
@@ -35,9 +34,8 @@ async def verify(request: Request, file: UploadFile = File(..., description="확
     folder = request.app.state.jobs.root / vid
     try:
         path = await save_upload(file, folder, "masked")
-        started = time.monotonic()
-        if await run_heavy(demo.matches_upload, doc_type, path):
-            await demo.wait(started)
+        if demo.matches_upload(doc_type, path):
+            await demo.wait()
             return VerificationOut(verification_id=vid, **demo.verification(doc_type))
         try:
             v = await run_heavy(verify_document, path, doc_type)

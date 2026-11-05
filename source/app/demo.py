@@ -19,13 +19,11 @@ import logging
 import os
 import re
 import shutil
-import time
 from functools import lru_cache
 from pathlib import Path
 
 import pymupdf
 
-from app.common.parse import IMAGE_SUFFIXES, load_document
 from app.common.types import Detection, Document, Page
 from app.masking.pipeline import MaskResult
 
@@ -60,14 +58,12 @@ def matches(doc_type: str, path: Path, kind: str) -> bool:
 
 
 # 시연 서류에만 있는 문구 (가족관계증명서 더미 아래 "※ 이 증명서는 시연용 가상 서류로, …")
-# 사진·이미지는 OCR로 읽는다 → 한 글자쯤 틀려도 걸리게 둘 중 하나만 있어도 된다 ("가상행정처"는 걸리지 않는다)
-MARKER = re.compile(r"시\s*연\s*용|가\s*상\s*서\s*류")
+MARKER = re.compile(r"시\s*연\s*용\s*가\s*상\s*서\s*류")
 
 
 def matches_upload(doc_type: str, path: Path) -> bool:
     """검증 업로드: 앱 서버가 마스킹 API를 거치지 않고 자체 마스킹본이나 원본을 바로 올리기도 한다
-    (웹 앱은 화면에서 가린 PNG를 보낸다) → 확정본·원본 해시, 또는 시연 문구(PDF 텍스트 층, 이미지는 OCR)로 알아본다.
-    아니면 무엇이 왔는지 로그에 남긴다. OCR을 쓰므로 run_heavy로 부른다."""
+    → 확정본·원본 해시, 또는 PDF 텍스트 층의 시연 문구로 알아본다. 아니면 무엇이 왔는지 로그에 남긴다."""
     if not enabled() or not _hashes(doc_type):
         return False
     if matches(doc_type, path, "masked") or matches(doc_type, path, "original"):
@@ -80,11 +76,6 @@ def matches_upload(doc_type: str, path: Path) -> bool:
                 text = "".join(page.get_text() for page in pdf)
         except Exception:
             pass
-    elif path.suffix.lower() in IMAGE_SUFFIXES:
-        try:
-            text = " ".join(line.text for line in load_document(path).lines)  # OCR 약 0.3초
-        except Exception:
-            log.exception("DEMO_MODE: 이미지 OCR 실패")
     if MARKER.search(text):
         log.warning("DEMO_MODE: %s 검증 업로드에 시연 문구가 있어 미리 만든 결과를 보낸다 (%s)", doc_type, path.name)
         return True
@@ -93,10 +84,8 @@ def matches_upload(doc_type: str, path: Path) -> bool:
     return False
 
 
-async def wait(started: float | None = None) -> None:
-    """DEMO_DELAY_S초가 되도록 기다린다. started(time.monotonic())를 주면 판별에 쓴 시간만큼 덜 기다린다."""
-    spent = time.monotonic() - started if started is not None else 0.0
-    await asyncio.sleep(max(delay_s() - spent, 0.0))
+async def wait() -> None:
+    await asyncio.sleep(delay_s())
 
 
 def mask_result(doc_type: str, src: Path, work: Path) -> MaskResult:
