@@ -75,3 +75,19 @@ def test_demo_only_for_demo_file_and_when_enabled(original, tmp_path, monkeypatc
     assert not demo.matches("lease_contract", same, "original")  # 시연 자료가 없는 서류
     monkeypatch.setenv("DEMO_MODE", "")
     assert not demo.matches("family_relation", same, "original")  # 기본은 꺼짐
+
+
+def test_demo_verification_by_marker_text(tmp_path, monkeypatch):
+    # 앱 서버가 자체 마스킹한 PDF를 바로 올려도 시연 문구가 있으면 데모 응답 (해시는 매번 달라진다)
+    monkeypatch.setenv("DEMO_MODE", "true")
+    doc = tmp_path / "masked.pdf"
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((72, 72), "※ This is a demo.", fontname="helv")
+        pdf.save(doc)
+    assert not demo.matches_upload("family_relation", doc)
+    marked = tmp_path / "marked.pdf"
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((72, 72), "※ 이 증명서는 시연용 가상 서류로, 진위확인 대상이 아닙니다.", fontname="korea")
+        pdf.save(marked)
+    assert demo.matches_upload("family_relation", marked)
+    assert not demo.matches_upload("lease_contract", marked)  # 시연 자료가 없는 서류

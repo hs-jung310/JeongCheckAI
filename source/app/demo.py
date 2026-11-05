@@ -17,9 +17,12 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 from functools import lru_cache
 from pathlib import Path
+
+import pymupdf
 
 from app.common.types import Detection, Document, Page
 from app.masking.pipeline import MaskResult
@@ -52,6 +55,33 @@ def matches(doc_type: str, path: Path, kind: str) -> bool:
     if hit:
         log.warning("DEMO_MODE: %s %s 업로드가 시연 파일과 같아 미리 만든 결과를 보낸다", doc_type, kind)
     return hit
+
+
+# 시연 서류에만 있는 문구 (가족관계증명서 더미 아래 "※ 이 증명서는 시연용 가상 서류로, …")
+MARKER = re.compile(r"시\s*연\s*용\s*가\s*상\s*서\s*류")
+
+
+def matches_upload(doc_type: str, path: Path) -> bool:
+    """검증 업로드: 앱 서버가 마스킹 API를 거치지 않고 자체 마스킹본이나 원본을 바로 올리기도 한다
+    → 확정본·원본 해시, 또는 PDF 텍스트 층의 시연 문구로 알아본다. 아니면 무엇이 왔는지 로그에 남긴다."""
+    if not enabled() or not _hashes(doc_type):
+        return False
+    if matches(doc_type, path, "masked") or matches(doc_type, path, "original"):
+        return True
+    data = path.read_bytes()
+    text = ""
+    if path.suffix.lower() == ".pdf":
+        try:
+            with pymupdf.open(path) as pdf:
+                text = "".join(page.get_text() for page in pdf)
+        except Exception:
+            pass
+    if MARKER.search(text):
+        log.warning("DEMO_MODE: %s 검증 업로드에 시연 문구가 있어 미리 만든 결과를 보낸다 (%s)", doc_type, path.name)
+        return True
+    log.warning("DEMO_MODE: %s 검증 업로드가 시연 파일이 아니라 평소 처리 — %s %dB sha256=%s 텍스트 %d자",
+                doc_type, path.suffix, len(data), hashlib.sha256(data).hexdigest(), len(text))
+    return False
 
 
 async def wait() -> None:

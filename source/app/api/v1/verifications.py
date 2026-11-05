@@ -34,7 +34,7 @@ async def verify(request: Request, file: UploadFile = File(..., description="확
     folder = request.app.state.jobs.root / vid
     try:
         path = await save_upload(file, folder, "masked")
-        if demo.matches(doc_type, path, "masked"):
+        if demo.matches_upload(doc_type, path):
             await demo.wait()
             return VerificationOut(verification_id=vid, **demo.verification(doc_type))
         try:
